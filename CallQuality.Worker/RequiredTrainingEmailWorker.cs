@@ -94,9 +94,15 @@ public sealed class RequiredTrainingEmailWorker(
             EnableSsl = _settings.SmtpEnableSsl,
             UseDefaultCredentials = false
         };
-        if (!string.IsNullOrWhiteSpace(_settings.FromEmailPassword))
+        var smtpPassword = string.IsNullOrWhiteSpace(_settings.SmtpPassword)
+            ? _settings.FromEmailPassword
+            : _settings.SmtpPassword;
+        if (!string.IsNullOrWhiteSpace(smtpPassword))
         {
-            smtp.Credentials = new NetworkCredential(_settings.FromEmail, _settings.FromEmailPassword);
+            var smtpUsername = string.IsNullOrWhiteSpace(_settings.SmtpUsername)
+                ? _settings.FromEmail
+                : _settings.SmtpUsername;
+            smtp.Credentials = new NetworkCredential(smtpUsername, smtpPassword);
         }
 
         await smtp.SendMailAsync(message, cancellationToken);

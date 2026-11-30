@@ -12,5 +12,7 @@ public sealed class RequiredTrainingEmailOptions
     public int SmtpPort { get; set; } = 587;
     public bool SmtpEnableSsl { get; set; } = true;
     public string FromEmail { get; set; } = "";
+    public string SmtpUsername { get; set; } = "";
+    public string SmtpPassword { get; set; } = "";
     public string FromEmailPassword { get; set; } = "";
 }
