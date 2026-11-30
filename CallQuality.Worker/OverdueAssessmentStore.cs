@@ -23,7 +23,9 @@ public sealed class OverdueAssessmentStore(string connectionString)
         await connection.OpenAsync(cancellationToken);
         await using var command = connection.CreateCommand();
         command.CommandText = $"""
-            SELECT assessment.AssessmentID, assessment.AssessedOn
+            SELECT assessment.AssessmentID, assessment.AssessedOn,
+                assessment.Operator_ID, assessment.AssessedBy, assessment.Extension,
+                assessment.PharmacyName, assessment.OrderPharmacyName, assessment.Assessment_Score
             FROM dbo.Assessments AS assessment
             WHERE assessment.AssessedOn >= @From AND assessment.AssessedOn <= @Cutoff
                 AND {PendingTraining}
@@ -41,11 +43,41 @@ public sealed class OverdueAssessmentStore(string connectionString)
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         while (await reader.ReadAsync(cancellationToken))
         {
-            candidates.Add(new OverdueAssessment(reader.GetInt32(0), reader.GetDateTime(1)));
+            candidates.Add(new OverdueAssessment(
+                reader.GetInt32(0), reader.GetDateTime(1), ReadText(reader, 2),
+                ReadText(reader, 3), ReadText(reader, 4), ReadText(reader, 5),
+                ReadText(reader, 6), reader.IsDBNull(7) ? null : reader.GetInt32(7)));
         }
 
         return candidates;
     }
+
+    public async Task<Dictionary<Guid, string>> GetAgentNamesAsync(CancellationToken cancellationToken)
+    {
+        await using var connection = new SqlConnection(connectionString);
+        await connection.OpenAsync(cancellationToken);
+        await using var command = connection.CreateCommand();
+        command.CommandText = "dbo.GetAllADUser";
+        command.CommandType = CommandType.StoredProcedure;
+
+        var names = new Dictionary<Guid, string>();
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        var idColumn = reader.GetOrdinal("ID");
+        var nameColumn = reader.GetOrdinal("DisplayName");
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            var name = ReadText(reader, nameColumn);
+            if (Guid.TryParse(reader.GetValue(idColumn).ToString(), out var id) && !string.IsNullOrWhiteSpace(name))
+            {
+                names.TryAdd(id, name);
+            }
+        }
+
+        return names;
+    }
+
+    private static string? ReadText(SqlDataReader reader, int ordinal) =>
+        reader.IsDBNull(ordinal) ? null : reader.GetString(ordinal);
 
     public async Task<bool> TryClaimAsync(int assessmentId, Guid claimId, CancellationToken cancellationToken)
     {
@@ -86,4 +118,6 @@ public sealed class OverdueAssessmentStore(string connectionString)
     }
 }
 
-public sealed record OverdueAssessment(int AssessmentId, DateTime AssessedOn);
+public sealed record OverdueAssessment(
+    int AssessmentId, DateTime AssessedOn, string? OperatorId, string? Assessor,
+    string? Extension, string? Pharmacy, string? OrderPharmacy, int? Score);

@@ -16,6 +16,7 @@ Set these environment variables for the worker. Keep the connection string in de
 | --- | --- |
 | `ConnectionStrings__CallQualityDb` | Call Quality database connection string |
 | `RequiredTrainingEmail__MonitorFrom` | First assessment date to monitor, in `yyyy-MM-dd` format |
+| `RequiredTrainingEmail__ViewOperatorAssessmentURL` | Base URL for View Operator Assessment in the target environment. The worker appends the assessment ID. |
 | `RequiredTrainingEmail__ManagerEmail` | Manager address or distribution list |
 | `RequiredTrainingEmail__SmtpHost` | SMTP relay host |
 | `RequiredTrainingEmail__FromEmail` | Approved sender address |

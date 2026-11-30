@@ -34,6 +34,9 @@ builder.Services.AddOptions<RequiredTrainingEmailOptions>()
     .Validate(options => !options.Enabled ||
         (!string.IsNullOrWhiteSpace(connectionString) &&
          options.MonitorFrom.HasValue &&
+         Uri.TryCreate(options.ViewOperatorAssessmentURL, UriKind.Absolute, out var assessmentUrl) &&
+         assessmentUrl.Scheme is "http" or "https" &&
+         string.IsNullOrEmpty(assessmentUrl.Query) && string.IsNullOrEmpty(assessmentUrl.Fragment) &&
          MailAddress.TryCreate(options.ManagerEmail, out _) &&
          MailAddress.TryCreate(options.FromEmail, out _) &&
          !string.IsNullOrWhiteSpace(options.SmtpHost) &&
@@ -42,7 +45,7 @@ builder.Services.AddOptions<RequiredTrainingEmailOptions>()
          options.WorkdayStart >= TimeSpan.Zero &&
          options.WorkdayEnd <= TimeSpan.FromDays(1) &&
          options.WorkdayEnd > options.WorkdayStart),
-        "Configure the Call Quality connection, monitoring start date, working hours, SMTP and manager address before enabling alerts.")
+        "Configure the Call Quality connection, monitoring start date, working hours, assessment URL, SMTP and manager address before enabling alerts.")
     .ValidateOnStart();
 
 builder.Services.AddSingleton(new OverdueAssessmentStore(connectionString ?? ""));

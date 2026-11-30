@@ -46,8 +46,15 @@ public sealed class RequiredTrainingEmailWorker(
         WorkingHours workingHours, CancellationToken cancellationToken)
     {
         var cutoff = workingHours.Subtract(now, TimeSpan.FromHours(2));
-        var candidates = await store.GetCandidatesAsync(monitorFrom, cutoff, cancellationToken);
-        foreach (var assessment in candidates.Where(candidate => workingHours.Contains(candidate.AssessedOn)))
+        var candidates = (await store.GetCandidatesAsync(monitorFrom, cutoff, cancellationToken))
+            .Where(candidate => workingHours.Contains(candidate.AssessedOn)).ToList();
+        if (candidates.Count == 0)
+        {
+            return;
+        }
+
+        var agentNames = await store.GetAgentNamesAsync(cancellationToken);
+        foreach (var assessment in candidates)
         {
             if (!workingHours.Contains(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, timeZone)))
             {
@@ -64,7 +71,10 @@ public sealed class RequiredTrainingEmailWorker(
             {
                 using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
                 timeout.CancelAfter(TimeSpan.FromMinutes(2));
-                await SendEmailAsync(assessment, timeout.Token);
+                var agentName = Guid.TryParse(assessment.OperatorId, out var operatorId)
+                    ? agentNames.GetValueOrDefault(operatorId)
+                    : null;
+                await SendEmailAsync(assessment, agentName, timeout.Token);
                 if (await store.MarkSentAsync(assessment.AssessmentId, claimId, cancellationToken) != 1)
                 {
                     logger.LogWarning("Required Training email sent for assessment {AssessmentId}, but the claim could not be confirmed.",
@@ -79,15 +89,11 @@ public sealed class RequiredTrainingEmailWorker(
         }
     }
 
-    private async Task SendEmailAsync(OverdueAssessment assessment, CancellationToken cancellationToken)
+    private async Task SendEmailAsync(OverdueAssessment assessment, string? agentName, CancellationToken cancellationToken)
     {
-        using var message = new MailMessage(_settings.FromEmail, _settings.ManagerEmail)
-        {
-            Subject = $"Call Quality required training overdue · Assessment {assessment.AssessmentId}",
-            Body = $"Assessment {assessment.AssessmentId} was completed at {assessment.AssessedOn:yyyy-MM-dd HH:mm} SAST " +
-                $"and has missed questions with no confirmed training after two working hours.{Environment.NewLine}" +
-                "Open Training Register → Required Training in Call Quality to review it."
-        };
+        var assessmentUrl = _settings.ViewOperatorAssessmentURL.TrimEnd('/') + "/" + assessment.AssessmentId;
+        using var message = RequiredTrainingEmailMessage.Create(
+            _settings.FromEmail, _settings.ManagerEmail, assessment, agentName, assessmentUrl);
 
         using var smtp = new SmtpClient(_settings.SmtpHost, _settings.SmtpPort)
         {

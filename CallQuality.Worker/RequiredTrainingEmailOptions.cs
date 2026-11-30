@@ -7,6 +7,7 @@ public sealed class RequiredTrainingEmailOptions
     public TimeSpan WorkdayStart { get; set; } = TimeSpan.FromHours(8);
     public TimeSpan WorkdayEnd { get; set; } = TimeSpan.FromHours(16);
     public int PollMinutes { get; set; } = 5;
+    public string ViewOperatorAssessmentURL { get; set; } = "";
     public string ManagerEmail { get; set; } = "";
     public string SmtpHost { get; set; } = "";
     public int SmtpPort { get; set; } = 587;
