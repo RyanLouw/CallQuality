@@ -90,7 +90,7 @@ namespace CallQuality.Core.Manager.ReportManager
             var list = (await _db.GetAssessorTrackingReportAsync(start, end)).Select(r => new AssessorTracking_Report(r)).ToList();
             return list;
         }
-         
+
 
         public async Task<List<AssessorBreakdownPercentageDTO>> GetAssessorBreakdown_PercentageAsync(
           DateTime fromDate, DateTime toDate)
@@ -281,6 +281,37 @@ namespace CallQuality.Core.Manager.ReportManager
         private static string BuildQuestionKey(string? typeName, int questionId)
         {
             return $"{typeName ?? ""}|{questionId}";
+        }
+
+
+
+        public async Task<ManagerDashDTO> GetReassessorHomeOverviewAsync(DateTime from, DateTime to)
+        {
+            var counts = await _db.GetReassessmentCountsByOperatorAsync(from, to);
+            var assignments = await _db.GetOperatorAssignmentsAsync();
+            var users = await _db.GetAllUsersAsync();
+
+            var operatorIds = assignments
+                .Where(assignment => !string.IsNullOrWhiteSpace(assignment.OperatorId))
+                .Select(assignment => assignment.OperatorId!.Trim())
+                .Concat(counts.Keys)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            var departments = users
+                .Where(user => !string.IsNullOrWhiteSpace(user.ID) && operatorIds.Contains(user.ID.Trim()))
+                .DistinctBy(user => user.ID!.Trim(), StringComparer.OrdinalIgnoreCase)
+                .GroupBy(user => string.IsNullOrWhiteSpace(user.Department) ? "Unknown" : user.Department.Trim(),
+                    StringComparer.OrdinalIgnoreCase)
+                .OrderBy(group => group.Key, StringComparer.OrdinalIgnoreCase)
+                .Select(group => new DepartmentViewModel(group.Key, group
+                    .Select(user => new AgentViewModel
+                    {
+                        DisplayName = user.DisplayName ?? user.ID!,
+                        AssessmentsDone = counts.GetValueOrDefault(user.ID!.Trim())
+                    })
+                    .OrderBy(agent => agent.DisplayName, StringComparer.OrdinalIgnoreCase)));
+
+            return new ManagerDashDTO(departments);
         }
 
     }

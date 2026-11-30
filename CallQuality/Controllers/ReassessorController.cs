@@ -1,4 +1,4 @@
-using CallQuality.Core.Manager.ExportManager.Models;
+﻿using CallQuality.Core.Manager.ExportManager.Models;
 using CallQuality.Core.Manager.ReportManager;
 using CallQuality.Utilities;
 using Microsoft.AspNetCore.Authorization;

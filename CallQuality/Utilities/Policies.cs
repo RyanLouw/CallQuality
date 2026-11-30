@@ -7,7 +7,9 @@ namespace CallQuality.Utilities;
 public sealed class ManagerRequirement : IAuthorizationRequirement { }
 
 public sealed class AssessorRequirement : IAuthorizationRequirement { }
+public sealed class ReassessorRequirement : IAuthorizationRequirement { }
 
+public sealed class ManagerOrReassessorRequirement : IAuthorizationRequirement { }
 public sealed class ItRequirement : IAuthorizationRequirement { }
 
 public sealed class AssessorOrManagerRequirement : IAuthorizationRequirement { }

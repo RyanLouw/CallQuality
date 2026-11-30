@@ -1,4 +1,4 @@
-namespace CallQuality.Core.DataAccess.ADUsersDataAccess;
+﻿namespace CallQuality.Core.DataAccess.ADUsersDataAccess;
 
 public sealed class DevelopmentRoleOverride
 {

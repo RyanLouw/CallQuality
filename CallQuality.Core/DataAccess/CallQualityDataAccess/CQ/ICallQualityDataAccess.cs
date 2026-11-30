@@ -12,6 +12,7 @@ public interface ICallQualityDataAccess
 {
     Task<List<AssessorBreakdownPercentageResult>> AssessorBreakdown_PercentageAsync(DateTime fromDate, DateTime toDate, string assessor);
     Task<List<AssessorReportRow>> AssessorReportMonthAssessmentAsync(DateTime startDate, string assessor);
+    Task<int> CompleteAssessmentTrainingAsync(Guid submissionId, long trainingId);
     Task<bool> CreateNewQuestionAsync(Questions request);
     Task<bool> CreateSubGroupWithQuestionsAsync(SubGroupType request);
     Task DeleteAssignmentAsync(int rowKey, string changedBy);
@@ -43,7 +44,9 @@ public interface ICallQualityDataAccess
     Task<List<TrainingRegister>> GetOperatorQuestionsMissedReportAsync(DateTime startDate, DateTime? endDate = null);
     Task<List<Questions>> GetQuestionWithTypesAsync();
     Task<List<QuestionWrongStat>> GetQuestionWrongStatsRangeAsync(DateTime startDate, DateTime endDate, string? typeName = null);
+    Task<Dictionary<string, int>> GetReassessmentCountsByOperatorAsync(DateTime from, DateTime to);
     Task<List<string?>> GetReassessorsAsync(DateTime startDate, DateTime endDate);
+    Task<List<RequiredTrainingAssessment>> GetRequiredTrainingAssessmentsAsync(DateTime from, DateTime to, string[]? operatorIds);
     Task<List<SubGroupType>> GetSubGroupsAndQuestionsAllActivAssessmentTypesAsync();
     Task<List<SubGroupType>> GetSubGroupsAndQuestionsAsync(string typeName);
     Task<List<SubGroupType>> GetSubGroupTypesWithQuestionsAsync();
@@ -52,7 +55,7 @@ public interface ICallQualityDataAccess
    
     Task<int> SaveAssignOperatorsAsync(int assessorId, List<string> operatorIds, string changedBy);
     Task<bool> SaveReassessmentAsync(Assessment request);
-  
+    Task<bool> TryReserveAssessmentTrainingAsync(IReadOnlyCollection<AssessmentTrainingLink> links);
     Task UpdateAssignmentAsync(int rowKey, int assessorId, int? secondaryAssessorId, DateTime? start, DateTime? end, string changedBy);
     Task<bool> UpdateQuestionAsync(Questions request);
     Task<bool> UpdateQuestionOrderAsync(SubGroupType request);

@@ -33,8 +33,11 @@ public partial class CallQualityDbContext : DbContext
     public virtual DbSet<QuestionInType> QuestionInType { get; set; }
 
     public virtual DbSet<Questions> Questions { get; set; }
+
     public DbSet<OperatorAssignmentChangeLog> OperatorAssignmentChangeLog { get; set; }
+
     public virtual DbSet<SubGroupType> SubGroupType { get; set; }
+    public DbSet<AssessmentTrainingLink> AssessmentTrainingLinks { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -385,6 +388,13 @@ public partial class CallQualityDbContext : DbContext
                 .HasForeignKey(d => d.AssessmentTypeId)
                 .HasConstraintName("FK_SubGroupType_AssessmentTypes");
         });
+        modelBuilder.Entity<AssessmentTrainingLink>(entity =>
+        {
+            entity.ToTable("AssessmentTrainingLink", "dbo");
+            entity.HasKey(link => link.AssessmentId);
+            entity.Property(link => link.AssessmentId).ValueGeneratedNever();
+        });
+
 
         OnModelCreatingPartial(modelBuilder);
     }
