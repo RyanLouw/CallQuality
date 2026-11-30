@@ -1,7 +1,32 @@
 using System.Net.Mail;
 using CallQuality.Worker;
+using HW.CentralConfig.Package.Core;
+using Microsoft.AspNetCore.Builder;
 
 var builder = Host.CreateApplicationBuilder(args);
+const string passwordKey = "RequiredTrainingEmail:SmtpPassword";
+
+if (builder.Configuration.GetValue<bool>("RequiredTrainingEmail:Enabled") &&
+    builder.Configuration[passwordKey]?.StartsWith("#centralconfig.", StringComparison.OrdinalIgnoreCase) == true)
+{
+    var centralConfig = WebApplication.CreateBuilder(new WebApplicationOptions
+    {
+        Args = args,
+        ContentRootPath = builder.Environment.ContentRootPath,
+        EnvironmentName = builder.Environment.EnvironmentName
+    });
+    await centralConfig.AddCentralConfigAsync();
+
+    var smtpPassword = centralConfig.Configuration[passwordKey];
+    if (string.IsNullOrWhiteSpace(smtpPassword) ||
+        smtpPassword.StartsWith("#centralconfig.", StringComparison.OrdinalIgnoreCase))
+    {
+        throw new InvalidOperationException("Central Config did not resolve the worker's SMTP password.");
+    }
+
+    builder.Configuration[passwordKey] = smtpPassword;
+}
+
 var connectionString = builder.Configuration.GetConnectionString("CallQualityDb");
 
 builder.Services.AddOptions<RequiredTrainingEmailOptions>()

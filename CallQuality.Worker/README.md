@@ -10,8 +10,7 @@ covered an assessment.
 
 ## Configuration
 
-Set these environment variables for the worker. Keep the connection string and
-SMTP password in deployment secrets.
+Set these environment variables for the worker. Keep the connection string in deployment secrets. The SMTP password is referenced from Central Config.
 
 | Variable | Value |
 | --- | --- |
@@ -21,11 +20,14 @@ SMTP password in deployment secrets.
 | `RequiredTrainingEmail__SmtpHost` | SMTP relay host |
 | `RequiredTrainingEmail__FromEmail` | Approved sender address |
 | `RequiredTrainingEmail__SmtpUsername` | SMTP login, when required. Defaults to the sender address. |
-| `RequiredTrainingEmail__SmtpPassword` | SMTP password, when required. Supply it as a deployment secret. |
+| `RequiredTrainingEmail__SmtpPassword` | Optional deployment override of the Central Config SMTP password reference. |
 | `RequiredTrainingEmail__Enabled` | Set to `true` after deployment and configuration |
 
-The worker reads these values from .NET configuration. Supply actual values through
-your deployment configuration. The worker does not resolve Central Config placeholders.
+The worker's appsettings.json contains `#centralconfig.email-password`. Supply
+`CentralConfig:ClientId`, `CentralConfig:BaseUrl` and `CentralConfig:AuthSalt` through
+the deployment's existing Central Config settings. The worker resolves the SMTP
+password in memory at startup. For a local SMTP relay without authentication,
+clear the password reference in appsettings.Development.json.
 
 Run locally with `dotnet run --project CallQuality.Worker`.
 
