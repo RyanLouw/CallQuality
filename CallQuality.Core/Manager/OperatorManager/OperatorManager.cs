@@ -151,7 +151,7 @@ public class OperatorManager : IOperatorManager
 
 
     public async Task<int?> BulkUpdateSecondaryAssignmentsAsync(
-        int assessorId, int? secondaryAssessorId, DateOnly? start, DateOnly? end)
+        int assessorId, int? secondaryAssessorId, int[] assignmentRowKeys, DateOnly? start, DateOnly? end)
     {
         if (_userSession.GetCurrentUserId() is not Guid changedBy)
         {
@@ -159,7 +159,7 @@ public class OperatorManager : IOperatorManager
         }
 
         return await _CallQualityDataAccess.BulkUpdateSecondaryAssignmentsAsync(
-            assessorId, secondaryAssessorId, start?.ToDateTime(TimeOnly.MinValue),
+            assessorId, secondaryAssessorId, assignmentRowKeys, start?.ToDateTime(TimeOnly.MinValue),
             end?.ToDateTime(TimeOnly.MinValue), changedBy.ToString());
     }
 

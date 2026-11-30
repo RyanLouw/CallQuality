@@ -567,6 +567,33 @@
                             </select>
                         </div>
                     </div>
+                    <div class="mt-3" id="bulkSecondaryOperators">
+                        <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-2">
+                            <h3 class="h6 mb-0">Operators</h3>
+                            <span id="bulkSecondarySelectedCount" class="text-muted" role="status">0 selected</span>
+                            <div>
+                                <button id="bulkSecondarySelectAll" type="button" class="btn btn-outline-secondary btn-sm" disabled>Select all</button>
+                                <button id="bulkSecondaryClear" type="button" class="btn btn-outline-secondary btn-sm" disabled>Clear selection</button>
+                            </div>
+                        </div>
+                        <p id="bulkSecondaryOperatorPrompt" class="text-muted">Select a primary assessor to view their operators.</p>
+                        <div class="border rounded px-3 overflow-auto" style="max-height: 20rem;">
+                            @foreach (var row in Model.OperatorAssignments)
+                            {
+                                var user = FindUserByOperatorId(row.OperatorId);
+                                var name = !string.IsNullOrWhiteSpace(user?.DisplayName)
+                                    ? user.DisplayName
+                                    : ($"{user?.GivenName} {user?.Surname}".Trim());
+                                <div class="form-check py-1 border-bottom d-none bulk-secondary-operator" data-primary="@row.AssessorId">
+                                    <input class="form-check-input" type="checkbox" id="bulkSecondaryOperator_@row.RowKey"
+                                           value="@row.RowKey" disabled />
+                                    <label class="form-check-label w-100" for="bulkSecondaryOperator_@row.RowKey">
+                                        @(string.IsNullOrWhiteSpace(name) ? row.OperatorId : name)
+                                    </label>
+                                </div>
+                            }
+                        </div>
+                    </div>
                     <div class="d-flex justify-content-end mt-3">
                         <button id="previewBulkSecondary" type="button" class="btn btn-success" disabled>Assign selected</button>
                     </div>
@@ -586,7 +613,7 @@
             </div>
             <div class="modal-body">
                 <p id="bulkSecondarySummary"></p>
-                <p>This replaces the secondary assessor and both dates for every operator assigned to the primary assessor.</p>
+                <p>This replaces the secondary assessor and both dates for the selected operators.</p>
                 <div class="row g-3" id="bulkSecondaryDates">
                     <div class="col-sm-6">
                         <label for="bulkSecondaryStart" class="form-label">Start date</label>
@@ -618,6 +645,26 @@
             const end = document.getElementById("bulkSecondaryEnd");
             const confirm = document.getElementById("confirmBulkSecondary");
             const error = document.getElementById("bulkSecondaryError");
+            const operatorList = document.getElementById("bulkSecondaryOperators");
+            const operatorRows = operatorList.querySelectorAll(".bulk-secondary-operator");
+            const selectAll = document.getElementById("bulkSecondarySelectAll");
+            const clear = document.getElementById("bulkSecondaryClear");
+            const selectedCount = document.getElementById("bulkSecondarySelectedCount");
+            const prompt = document.getElementById("bulkSecondaryOperatorPrompt");
+            let assignmentRowKeys = [];
+
+            function selectedRows() {
+                return Array.from(operatorList.querySelectorAll("input:checked:not(:disabled)"),
+                    input => Number(input.value));
+            }
+
+            function updateSelection() {
+                const count = selectedRows().length;
+                selectedCount.textContent = count + " selected";
+                clear.disabled = count === 0;
+                preview.disabled = !primary.value || !secondary.value || count === 0;
+            }
+
             function updatePreview() {
                 secondary.disabled = !primary.value;
                 if (primary.value === secondary.value) {
@@ -630,17 +677,46 @@
                     option.hidden = isPrimary;
                 }
 
-                preview.disabled = !primary.value || !secondary.value;
+                updateSelection();
             }
 
-            primary.addEventListener("change", updatePreview);
+            function showOperators() {
+                let visibleCount = 0;
+                for (const row of operatorRows) {
+                    const visible = !!primary.value && row.dataset.primary === primary.value;
+                    const checkbox = row.querySelector("input");
+                    row.classList.toggle("d-none", !visible);
+                    checkbox.checked = false;
+                    checkbox.disabled = !visible;
+                    if (visible) visibleCount++;
+                }
+
+                selectAll.disabled = visibleCount === 0;
+                prompt.textContent = primary.value
+                    ? "This assessor has no assigned operators."
+                    : "Select a primary assessor to view their operators.";
+                prompt.classList.toggle("d-none", visibleCount > 0);
+                updatePreview();
+            }
+
+            primary.addEventListener("change", showOperators);
+            operatorList.addEventListener("change", updateSelection);
+            selectAll.addEventListener("click", () => {
+                operatorList.querySelectorAll("input:not(:disabled)").forEach(input => { input.checked = true; });
+                updateSelection();
+            });
+            clear.addEventListener("click", () => {
+                operatorList.querySelectorAll("input:checked").forEach(input => { input.checked = false; });
+                updateSelection();
+            });
             secondary.addEventListener("change", updatePreview);
-            updatePreview();
+            showOperators();
 
             preview.addEventListener("click", () => {
                 const today = new Intl.DateTimeFormat("sv-SE", {
                     timeZone: "Africa/Johannesburg", year: "numeric", month: "2-digit", day: "2-digit"
                 }).format(new Date());
+                assignmentRowKeys = selectedRows();
                 const clearing = secondary.value === "none";
                 document.getElementById("bulkSecondaryDates").classList.toggle("d-none", clearing);
                 start.disabled = clearing;
@@ -651,7 +727,8 @@
                 end.value = "";
                 error.classList.add("d-none");
                 document.getElementById("bulkSecondarySummary").textContent =
-                    primary.selectedOptions[0].text.trim() + " → " + secondary.selectedOptions[0].text;
+                    primary.selectedOptions[0].text.trim() + " → " + secondary.selectedOptions[0].text +
+                    " · " + assignmentRowKeys.length + " selected";
                 bootstrap.Modal.getOrCreateInstance(document.getElementById("bulkSecondaryModal")).show();
             });
 
@@ -670,6 +747,7 @@
                         },
                         body: JSON.stringify({
                             assessorId: Number(primary.value),
+                            assignmentRowKeys,
                             secondaryAssessorId: secondary.value === "none" ? null : Number(secondary.value),
                             startDate: start.disabled ? null : start.value,
                             endDate: end.disabled ? null : end.value

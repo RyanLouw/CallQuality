@@ -952,7 +952,7 @@ public class CallQualityDataAccess : ICallQualityDataAccess
     }
 
     public async Task<int?> BulkUpdateSecondaryAssignmentsAsync(
-        int assessorId, int? secondaryAssessorId, DateTime? start, DateTime? end, string changedBy)
+        int assessorId, int? secondaryAssessorId, int[] assignmentRowKeys, DateTime? start, DateTime? end, string changedBy)
     {
         await using var transaction = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
         var activeCount = await _context.Assessors.CountAsync(assessor =>
@@ -964,8 +964,13 @@ public class CallQualityDataAccess : ICallQualityDataAccess
         }
 
         var rows = await _context.OperatorAssignment
-            .Where(row => row.AssessorId == assessorId)
+            .Where(row => row.AssessorId == assessorId && assignmentRowKeys.Contains(row.RowKey))
             .ToListAsync();
+
+        if (rows.Count != assignmentRowKeys.Length || rows.Count == 0)
+        {
+            return null;
+        }
 
         var changed = 0;
         foreach (var row in rows)
@@ -1038,7 +1043,7 @@ public class CallQualityDataAccess : ICallQualityDataAccess
         return true;
     }
 
-    public async Task UpdateAssignmentAsync( int rowKey, int assessorId, int? secondaryAssessorId, DateTime? start, DateTime? end, string changedBy)
+    public async Task UpdateAssignmentAsync( int rowKey, int assessorId, int? secondaryAssessorId, int[] assignmentRowKeys, DateTime? start, DateTime? end, string changedBy)
     {
         await using var transaction = await _context.Database.BeginTransactionAsync();
 

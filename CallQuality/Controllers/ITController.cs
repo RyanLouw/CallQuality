@@ -85,13 +85,18 @@ public class ITController : Controller
             return BadRequest(new { message = "Choose a start date from today onward and an end date on or after it." });
         }
 
+        if (request.AssignmentRowKeys is not { Length: > 0 } rowKeys || rowKeys.Any(key => key <= 0))
+        {
+            return BadRequest(new { message = "Select at least one operator." });
+        }
+
         var changed = await _operatorAssignmentManager.BulkUpdateSecondaryAssignmentsAsync(
-            request.AssessorId, request.SecondaryAssessorId,
+            request.AssessorId, request.SecondaryAssessorId, rowKeys.Distinct().ToArray(),
             request.SecondaryAssessorId.HasValue ? request.StartDate : null,
             request.SecondaryAssessorId.HasValue ? request.EndDate : null);
         if (changed is not int count)
         {
-            return BadRequest(new { message = "Both assessors must exist and be active." });
+            return BadRequest(new { message = "An assessor or operator assignment has changed. Refresh the page and select the operators again." });
         }
 
         TempData["BulkSecondaryMessage"] = count == 0
@@ -101,7 +106,7 @@ public class ITController : Controller
     }
 
     public sealed record BulkSecondaryAssignmentRequest(
-        int AssessorId, int? SecondaryAssessorId, DateOnly? StartDate, DateOnly? EndDate);
+        int AssessorId, int? SecondaryAssessorId, DateOnly? StartDate, DateOnly? EndDate, int[]? AssignmentRowKeys);
 
     [HttpPost("DeleteAssignment")]
     public async Task<IActionResult> DeleteAssignment([FromBody] DeleteAssignmentRequest? req)
