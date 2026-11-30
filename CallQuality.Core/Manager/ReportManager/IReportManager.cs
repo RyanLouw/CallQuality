@@ -16,4 +16,5 @@ public interface IReportManager
     Task<ViewAssessmentPageVM?> GetOperatorAssessmentAsync(int assessmentId);
     Task<List<OperatorNumberOfAssessmentReportDTO>> GetOperator_NumberOfAssessment_Reports(DateTime? start);
     Task<QuestionWrongStat_ReportVM> GetQuestionWrongStatsReportAsync(string? typeName);
+    Task<ManagerDashDTO> GetReassessorHomeOverviewAsync(DateTime from, DateTime to);
 }

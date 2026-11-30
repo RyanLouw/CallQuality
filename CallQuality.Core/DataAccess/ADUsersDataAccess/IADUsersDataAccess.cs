@@ -20,4 +20,5 @@ public interface IADUsersDataAccess
     Task<string> GetUserEmailByExtensionAsync(string extension);
     Task<ADUser?> GetAdUserByExtensionAsync(string? extension);
     Task<ADUser?> GetUserByName(string userId);
+    Task<bool> IsReassessorAsync(Guid userId, CancellationToken ct = default);
 }

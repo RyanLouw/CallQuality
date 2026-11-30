@@ -1,4 +1,4 @@
-﻿@using CallQuality.Core.Manager.TrainingManager.Models
+﻿﻿@using CallQuality.Core.Manager.TrainingManager.Models
 @model TrainingDetailsPageVM
 
 @{
@@ -32,6 +32,12 @@
                   method="post"
                   enctype="multipart/form-data"
                   id="trainingForm">
+                <input asp-for="NewTraining.RequiredTrainingUserId" type="hidden" />
+                @foreach (var assessmentId in Model.NewTraining.RequiredAssessmentIds)
+                {
+                    <input type="hidden" name="NewTraining.RequiredAssessmentIds" value="@assessmentId" />
+                }
+
 
                 @Html.AntiForgeryToken()
 
@@ -162,7 +168,7 @@
 
     <script>
 
-         const getUsersByGroupUrl = '@Url.Action("GetUsersByGroup", "TrainingRegister", new { id = "__id__" })';
+        const getUsersByGroupUrl = '@Url.Action("GetUsersByGroup", "TrainingRegister", new { id = "__id__" })';
         const getUsersByLeaderUrl = '@Url.Action("GetUsersByLeader", "TrainingRegister", new { id = "__id__" })';
 
         function getUsersUrl(type, id) {
@@ -175,7 +181,7 @@
 
 
         $(document).ready(function () {
-             $('#leaderSelect, #groupSelect').removeAttr('data-val data-val-required required');
+            $('#leaderSelect, #groupSelect').removeAttr('data-val data-val-required required');
 
             $('#traineesTagBox').select2({
                 placeholder: "Select trainees...",
@@ -269,60 +275,60 @@
                 }
             });
 
-        function fetchUsersFor(type, id) {
+            function fetchUsersFor(type, id) {
 
-            $.ajax({
-                url: getUsersUrl(type, id),
-                type: "GET",
-                success: function (result) {
+                $.ajax({
+                    url: getUsersUrl(type, id),
+                    type: "GET",
+                    success: function (result) {
   
 
-                    const returnedGuids = result.map(x => {
-                        if (typeof x === "object") {
-                            return (x.id_Guid ?? x.ID_GUID ?? x.idGuid ?? x.userId ?? x.UserId ?? "").toString().toLowerCase();
-                        }
+                        const returnedGuids = result.map(x => {
+                            if (typeof x === "object") {
+                                return (x.id_Guid ?? x.ID_GUID ?? x.idGuid ?? x.userId ?? x.UserId ?? "").toString().toLowerCase();
+                            }
 
-                        return x.toString().toLowerCase();
-                    }).filter(x => x !== "");
-
-
-
-                    const valuesToSelect = [];
-
-                    $('#traineesTagBox option').each(function () {
-                        const optionValue = this.value;
-                        const optionGuid = ($(this).data('guid') ?? '').toString().toLowerCase();
-
-                        if (returnedGuids.includes(optionGuid) || returnedGuids.includes(optionValue.toLowerCase())) {
-                            valuesToSelect.push(optionValue);
-                        }
-                    });
+                            return x.toString().toLowerCase();
+                        }).filter(x => x !== "");
 
 
-                    const missingGuids = returnedGuids.filter(guid => {
-                        return !$('#traineesTagBox option').toArray().some(option => {
-                            const optionValue = option.value.toLowerCase();
-                            const optionGuid = ($(option).data('guid') ?? '').toString().toLowerCase();
 
-                            return optionGuid === guid || optionValue === guid;
+                        const valuesToSelect = [];
+
+                        $('#traineesTagBox option').each(function () {
+                            const optionValue = this.value;
+                            const optionGuid = ($(this).data('guid') ?? '').toString().toLowerCase();
+
+                            if (returnedGuids.includes(optionGuid) || returnedGuids.includes(optionValue.toLowerCase())) {
+                                valuesToSelect.push(optionValue);
+                            }
                         });
-                    });
 
 
-                    const current = $('#traineesTagBox').val() || [];
-                    const merged = [...new Set([...current, ...valuesToSelect])];
+                        const missingGuids = returnedGuids.filter(guid => {
+                            return !$('#traineesTagBox option').toArray().some(option => {
+                                const optionValue = option.value.toLowerCase();
+                                const optionGuid = ($(option).data('guid') ?? '').toString().toLowerCase();
 
-                    $('#traineesTagBox')
-                        .val(merged)
-                        .trigger('change');
+                                return optionGuid === guid || optionValue === guid;
+                            });
+                        });
 
-                },
-                error: function (xhr) {
+
+                        const current = $('#traineesTagBox').val() || [];
+                        const merged = [...new Set([...current, ...valuesToSelect])];
+
+                        $('#traineesTagBox')
+                            .val(merged)
+                            .trigger('change');
+
+                    },
+                    error: function (xhr) {
                  
-                    alert("Could not load users for this " + type);
-                }
-            });
-        }
+                        alert("Could not load users for this " + type);
+                    }
+                });
+            }
 
 
 

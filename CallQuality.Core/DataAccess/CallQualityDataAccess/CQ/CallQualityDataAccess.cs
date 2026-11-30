@@ -14,7 +14,7 @@ using System.Data;
 
 namespace CallQuality.Core.DataAccess.CallQualityDataAccess.CQ;
 
-public class CallQualityDataAccess: ICallQualityDataAccess
+public class CallQualityDataAccess : ICallQualityDataAccess
 {
     private readonly CallQualityDbContext _context;
 
@@ -360,36 +360,36 @@ public class CallQualityDataAccess: ICallQualityDataAccess
 
 
 
-public async Task<List<AssessmentDateRangeResult>> GetAssessmentsByDateRangeAsync(DateTime startDate,CancellationToken cancellationToken = default)
-{
-    var endDate = DateTime.Now;
-
-    var startDateParameter = new SqlParameter(
-        "@StartDate",
-        SqlDbType.DateTime)
+    public async Task<List<AssessmentDateRangeResult>> GetAssessmentsByDateRangeAsync(DateTime startDate, CancellationToken cancellationToken = default)
     {
-        Value = startDate
-    };
+        var endDate = DateTime.Now;
 
-    var endDateParameter = new SqlParameter(
-        "@EndDate",
-        SqlDbType.DateTime)
-    {
-        Value = endDate
-    };
+        var startDateParameter = new SqlParameter(
+            "@StartDate",
+            SqlDbType.DateTime)
+        {
+            Value = startDate
+        };
 
-    return await _context.Database
-        .SqlQueryRaw<AssessmentDateRangeResult>(
-            """
+        var endDateParameter = new SqlParameter(
+            "@EndDate",
+            SqlDbType.DateTime)
+        {
+            Value = endDate
+        };
+
+        return await _context.Database
+            .SqlQueryRaw<AssessmentDateRangeResult>(
+                """
             EXEC dbo.GetAssessmentsByDateRange
                 @StartDate,
                 @EndDate
             """,
-            startDateParameter,
-            endDateParameter)
-        .ToListAsync(cancellationToken);
-}
-public async Task<List<AssessmentType>> GetAssessmentTypesAsync()
+                startDateParameter,
+                endDateParameter)
+            .ToListAsync(cancellationToken);
+    }
+    public async Task<List<AssessmentType>> GetAssessmentTypesAsync()
     {
         return await _context.AssessmentTypes
             .AsNoTracking()
@@ -427,7 +427,7 @@ public async Task<List<AssessmentType>> GetAssessmentTypesAsync()
     public async Task<List<OperatorAssignment>> GetOperatorAssignmentReportAsync()
     {
         try
-        {  
+        {
             return await _context.OperatorAssignment
             .AsNoTracking()
             .Include(oa => oa.Assessor)
@@ -435,12 +435,13 @@ public async Task<List<AssessmentType>> GetAssessmentTypesAsync()
             .OrderBy(oa => oa.Assessor!.AssessorName)
             .ToListAsync();
 
-        }catch(Exception ex)
+        }
+        catch (Exception ex)
         {
             Log.Error(ex, "error on GetOperatorAssignmentReportAsync");
             return [];
         }
- 
+
     }
 
     public async Task<List<TrainingRegister>> GetOperatorQuestionsMissedReportAsync(
@@ -498,14 +499,15 @@ public async Task<List<AssessmentType>> GetAssessmentTypesAsync()
     {
         try
         {
-          return await _context.Assessments
-                    .AsNoTracking()
-                    .Include(x => x.AssessmentDetails)
-                        .ThenInclude(d => d.Question)
-                            .ThenInclude(q => q.QuestionInType)
-                    .Include(x => x.CallDetails)
-                    .FirstOrDefaultAsync(x => x.AssessmentId == assessmentId);
-        }catch(Exception ex)
+            return await _context.Assessments
+                      .AsNoTracking()
+                      .Include(x => x.AssessmentDetails)
+                          .ThenInclude(d => d.Question)
+                              .ThenInclude(q => q.QuestionInType)
+                      .Include(x => x.CallDetails)
+                      .FirstOrDefaultAsync(x => x.AssessmentId == assessmentId);
+        }
+        catch (Exception ex)
         {
             Log.Error(ex, "GetAssessmentViewAsync failed for AssessmentId: {AssessmentId}", assessmentId);
             return null;
@@ -772,115 +774,115 @@ public async Task<List<AssessmentType>> GetAssessmentTypesAsync()
 
         await using var transaction = await _context.Database.BeginTransactionAsync();
 
-  
-
-            var existingAssignments = await _context.OperatorAssignment
-                .Where(x => operatorIds.Contains(x.OperatorId))
-                .ToListAsync();
-
-            var alreadyAssignedToThisAssessor = existingAssignments
-                .Where(x => x.AssessorId == assessorId)
-                .Select(x => x.OperatorId)
-                .ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-            var assignmentsToRemove = existingAssignments
-                .Where(x => x.AssessorId != assessorId)
-                .ToList();
-
-            if (assignmentsToRemove is { Count: > 0 })
-            {
-                var deleteLogs = assignmentsToRemove
-                    .Select(x => new OperatorAssignmentChangeLog
-                    {
-                        OperatorAssignmentRowKey = x.RowKey,
-                        OperatorId = x.OperatorId,
-
-                        ActionType = "DELETE",
-
-                        OldAssessorId = x.AssessorId,
-                        NewAssessorId = null,
-
-                        OldAssessorIdSecondary = x.AssessorIdSecondary,
-                        NewAssessorIdSecondary = null,
-
-                        OldSecondaryStartDate = x.SecondaryStartDate,
-                        NewSecondaryStartDate = null,
-
-                        OldSecondaryEndDate = x.SecondaryEndDate,
-                        NewSecondaryEndDate = null,
-
-                        ChangedBy = changedBy,
-                        ChangedOn = DateTime.UtcNow,
-
-                        ChangeSummary =
-                            $"Operator '{x.OperatorId}' removed from assessor '{x.AssessorId}'"
-                    })
-                    .ToList();
-
-                _context.OperatorAssignmentChangeLog.AddRange(deleteLogs);
-
-                _context.OperatorAssignment.RemoveRange(assignmentsToRemove);
-
-                await _context.SaveChangesAsync();
-            }
-
-            var toInsert = operatorIds
-                .Where(opId =>
-                    !alreadyAssignedToThisAssessor.Contains(opId))
-                .Select(opId => new OperatorAssignment
-                {
-                    AssessorId = assessorId,
-                    OperatorId = opId,
-                    AssessorIdSecondary = null,
-                    SecondaryStartDate = null,
-                    SecondaryEndDate = null
-                })
-                .ToList();
-
-            if (toInsert.Count == 0)
-            {
-                await transaction.CommitAsync();
-                return 0;
-            }
-            _context.OperatorAssignment.AddRange(toInsert);
 
 
-            await _context.SaveChangesAsync();
+        var existingAssignments = await _context.OperatorAssignment
+            .Where(x => operatorIds.Contains(x.OperatorId))
+            .ToListAsync();
 
-            var insertLogs = toInsert
+        var alreadyAssignedToThisAssessor = existingAssignments
+            .Where(x => x.AssessorId == assessorId)
+            .Select(x => x.OperatorId)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        var assignmentsToRemove = existingAssignments
+            .Where(x => x.AssessorId != assessorId)
+            .ToList();
+
+        if (assignmentsToRemove is { Count: > 0 })
+        {
+            var deleteLogs = assignmentsToRemove
                 .Select(x => new OperatorAssignmentChangeLog
                 {
                     OperatorAssignmentRowKey = x.RowKey,
                     OperatorId = x.OperatorId,
 
-                    ActionType = "INSERT",
+                    ActionType = "DELETE",
 
-                    OldAssessorId = null,
-                    NewAssessorId = x.AssessorId,
+                    OldAssessorId = x.AssessorId,
+                    NewAssessorId = null,
 
-                    OldAssessorIdSecondary = null,
-                    NewAssessorIdSecondary = x.AssessorIdSecondary,
+                    OldAssessorIdSecondary = x.AssessorIdSecondary,
+                    NewAssessorIdSecondary = null,
 
-                    OldSecondaryStartDate = null,
-                    NewSecondaryStartDate = x.SecondaryStartDate,
+                    OldSecondaryStartDate = x.SecondaryStartDate,
+                    NewSecondaryStartDate = null,
 
-                    OldSecondaryEndDate = null,
-                    NewSecondaryEndDate = x.SecondaryEndDate,
+                    OldSecondaryEndDate = x.SecondaryEndDate,
+                    NewSecondaryEndDate = null,
 
                     ChangedBy = changedBy,
                     ChangedOn = DateTime.UtcNow,
 
                     ChangeSummary =
-                        $"Operator '{x.OperatorId}' assigned to assessor '{x.AssessorId}'"
+                        $"Operator '{x.OperatorId}' removed from assessor '{x.AssessorId}'"
                 })
                 .ToList();
 
-            _context.OperatorAssignmentChangeLog.AddRange(insertLogs);
+            _context.OperatorAssignmentChangeLog.AddRange(deleteLogs);
+
+            _context.OperatorAssignment.RemoveRange(assignmentsToRemove);
 
             await _context.SaveChangesAsync();
-            await transaction.CommitAsync();
+        }
 
-            return toInsert.Count;
+        var toInsert = operatorIds
+            .Where(opId =>
+                !alreadyAssignedToThisAssessor.Contains(opId))
+            .Select(opId => new OperatorAssignment
+            {
+                AssessorId = assessorId,
+                OperatorId = opId,
+                AssessorIdSecondary = null,
+                SecondaryStartDate = null,
+                SecondaryEndDate = null
+            })
+            .ToList();
+
+        if (toInsert.Count == 0)
+        {
+            await transaction.CommitAsync();
+            return 0;
+        }
+        _context.OperatorAssignment.AddRange(toInsert);
+
+
+        await _context.SaveChangesAsync();
+
+        var insertLogs = toInsert
+            .Select(x => new OperatorAssignmentChangeLog
+            {
+                OperatorAssignmentRowKey = x.RowKey,
+                OperatorId = x.OperatorId,
+
+                ActionType = "INSERT",
+
+                OldAssessorId = null,
+                NewAssessorId = x.AssessorId,
+
+                OldAssessorIdSecondary = null,
+                NewAssessorIdSecondary = x.AssessorIdSecondary,
+
+                OldSecondaryStartDate = null,
+                NewSecondaryStartDate = x.SecondaryStartDate,
+
+                OldSecondaryEndDate = null,
+                NewSecondaryEndDate = x.SecondaryEndDate,
+
+                ChangedBy = changedBy,
+                ChangedOn = DateTime.UtcNow,
+
+                ChangeSummary =
+                    $"Operator '{x.OperatorId}' assigned to assessor '{x.AssessorId}'"
+            })
+            .ToList();
+
+        _context.OperatorAssignmentChangeLog.AddRange(insertLogs);
+
+        await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
+
+        return toInsert.Count;
     }
 
 
@@ -997,13 +999,7 @@ public async Task<List<AssessmentType>> GetAssessmentTypesAsync()
         await transaction.CommitAsync();
     }
 
-    public async Task UpdateAssignmentAsync(
-     int rowKey,
-     int assessorId,
-     int? secondaryAssessorId,
-     DateTime? start,
-     DateTime? end,
-     string changedBy)
+    public async Task UpdateAssignmentAsync( int rowKey, int assessorId, int? secondaryAssessorId, DateTime? start, DateTime? end, string changedBy)
     {
         await using var transaction = await _context.Database.BeginTransactionAsync();
 
@@ -1108,10 +1104,7 @@ public async Task<List<AssessmentType>> GetAssessmentTypesAsync()
             .ToListAsync();
     }
 
-    public async Task<List<QuestionWrongStat>> GetQuestionWrongStatsRangeAsync(
-        DateTime startDate,
-        DateTime endDate,
-        string? typeName = null)
+    public async Task<List<QuestionWrongStat>> GetQuestionWrongStatsRangeAsync(DateTime startDate, DateTime endDate, string? typeName = null)
     {
         var sql = "EXEC dbo.usp_QuestionWrongStats @StartDate, @EndDate, @TypeName";
 
@@ -1128,7 +1121,94 @@ public async Task<List<AssessmentType>> GetAssessmentTypesAsync()
             .ToListAsync();
     }
 
+    public async Task<Dictionary<string, int>> GetReassessmentCountsByOperatorAsync(DateTime from, DateTime to)
+    {
+        var counts = await _context.Assessments
+            .Where(assessment => assessment.IsReassessed == true &&
+                assessment.ReassessedOn >= from && assessment.ReassessedOn < to &&
+                assessment.OperatorId != null && assessment.OperatorId != "")
+            .GroupBy(assessment => assessment.OperatorId!.Trim())
+            .Select(group => new { OperatorId = group.Key, Count = group.Count() })
+            .ToListAsync();
 
+        return counts.GroupBy(row => row.OperatorId, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(group => group.Key,
+            group => group.Sum(row => row.Count), StringComparer.OrdinalIgnoreCase);
+    }
+
+    public async Task<List<RequiredTrainingAssessment>> GetRequiredTrainingAssessmentsAsync(DateTime from, DateTime to, string[]? operatorIds)
+    {
+        var assessments = _context.Assessments.AsNoTracking()
+            .Where(assessment => assessment.AssessedOn >= from && assessment.AssessedOn < to &&
+                assessment.OperatorId != null && assessment.OperatorId != "" &&
+                !_context.AssessmentTrainingLinks.Any(link =>
+                    link.AssessmentId == assessment.AssessmentId && link.TrainingId != null));
+
+        if (operatorIds is not null)
+        {
+            assessments = assessments.Where(assessment =>
+                operatorIds.Contains(assessment.OperatorId!.Trim().ToLower()));
+        }
+
+        var rows = await assessments.Select(assessment => new
+        {
+            assessment.AssessmentId,
+            OperatorId = assessment.OperatorId!,
+            Answers = assessment.AssessmentDetails.Where(detail => !detail.IsNa)
+                .Select(detail => new
+                {
+                    Answer = assessment.IsReassessed == true
+                        ? detail.ReassessorAnswer ?? detail.AssessorAnswer
+                        : detail.AssessorAnswer,
+                    detail.Score,
+                    Question = detail.Question == null ? null : detail.Question.QuestionValue
+                }).ToList()
+        }).ToListAsync();
+
+        return rows.Where(row => row.Answers.Any(answer => answer.Answer == false))
+            .Select(row =>
+            {
+                var possiblePoints = row.Answers.Where(answer => answer.Answer.HasValue)
+                    .Sum(answer => answer.Score ?? 0);
+                var earnedPoints = row.Answers.Where(answer => answer.Answer == true)
+                    .Sum(answer => answer.Score ?? 0);
+
+                return new RequiredTrainingAssessment
+                {
+                    AssessmentId = row.AssessmentId,
+                    OperatorId = row.OperatorId.Trim(),
+                    Percentage = possiblePoints > 0 ? 100d * earnedPoints / possiblePoints : 0,
+                    MissedQuestions = row.Answers.Where(answer => answer.Answer == false)
+                        .Select(answer => answer.Question ?? "Question unavailable").ToList()
+                };
+            }).ToList();
+    }
+
+    public async Task<bool> TryReserveAssessmentTrainingAsync(IReadOnlyCollection<AssessmentTrainingLink> links)
+    {
+        _context.AssessmentTrainingLinks.AddRange(links);
+        try
+        {
+            await _context.SaveChangesAsync();
+            return true;
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627 })
+        {
+            foreach (var link in links)
+            {
+                _context.Entry(link).State = EntityState.Detached;
+            }
+
+            return false;
+        }
+    }
+
+    public Task<int> CompleteAssessmentTrainingAsync(Guid submissionId, long trainingId)
+    {
+        return _context.AssessmentTrainingLinks
+            .Where(link => link.SubmissionId == submissionId && link.TrainingId == null)
+            .ExecuteUpdateAsync(update => update.SetProperty(link => link.TrainingId, (long?)trainingId));
+    }
 
 }
 
