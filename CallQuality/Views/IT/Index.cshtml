@@ -1,4 +1,4 @@
-﻿@using CallQuality.Core.Manager.OperatorAssignmentManager.Models
+﻿﻿@using CallQuality.Core.Manager.OperatorAssignmentManager.Models
 @using CallQuality.DataAccess.CallQualityDataAccess.Models
 @model AssignmentVM
 @{
@@ -90,9 +90,12 @@
                 <input type="text"
                        id="searchAssignmentsInput"
                        class="form-control"
-                       placeholder="Search operator / assessor..."
+                       aria-label="Search current assignments"
+                       placeholder="Search operator or assessor..."
                        style="max-width: 350px; border-radius: 6px;">
             </div>
+
+            <p id="noMatchingAssignments" class="text-center text-muted d-none" role="status">No matching assignments found.</p>
 
             <div class="accordion" id="assignmentsAccordion">
                 @if (Model?.OperatorAssignments != null && Model.OperatorAssignments.Any())
@@ -169,7 +172,7 @@
                                                 ?? $"#{row.AssessorIdSecondary.Value}"
                                                 : "-";
 
-                                                <tr>
+                                                <tr class="assignment-row" data-search="@($"{operatorName} {primaryAssessorName} {secondaryAssessorName}")">
                                                     <td class="fw-semibold">
                                                         @operatorName
 
@@ -639,12 +642,32 @@
             }
         });
 
-        document.getElementById("searchAssignmentsInput")?.addEventListener("input", function () {
-            const value = this.value.toLowerCase();
-            document.querySelectorAll(".assignment-accordion-item").forEach(item => {
-                item.style.display = item.innerText.toLowerCase().includes(value) ? "" : "none";
+        const assignmentSearch = document.getElementById("searchAssignmentsInput");
+        if (assignmentSearch instanceof HTMLInputElement) {
+            assignmentSearch.addEventListener("input", () => {
+                const terms = assignmentSearch.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+                const searching = terms.length > 0;
+                let hasMatches = false;
+
+                document.querySelectorAll("#assignmentsAccordion .assignment-accordion-item").forEach(group => {
+                    let groupHasMatches = false;
+
+                    group.querySelectorAll(".assignment-row").forEach(row => {
+                        const names = (row.getAttribute("data-search") ?? "").toLowerCase();
+                        const matches = terms.every(term => names.includes(term));
+                        row.classList.toggle("d-none", !matches);
+                        groupHasMatches ||= matches;
+                    });
+
+                    group.classList.toggle("d-none", searching && !groupHasMatches);
+                    group.querySelector(".accordion-header")?.classList.toggle("d-none", searching);
+                    group.querySelector(".accordion-collapse")?.classList.toggle("d-block", searching && groupHasMatches);
+                    hasMatches ||= groupHasMatches;
+                });
+
+                document.getElementById("noMatchingAssignments")?.classList.toggle("d-none", !searching || hasMatches);
             });
-        });
+        }
 
         document.getElementById("operatorSearch")?.addEventListener("input", function () {
             const value = this.value.toLowerCase();
@@ -736,7 +759,7 @@
                 history.replaceState({}, "", url.toString());
             });
         });
-                document.getElementById("unassignedOperatorSearch")?.addEventListener("input", function () {
+        document.getElementById("unassignedOperatorSearch")?.addEventListener("input", function () {
             const value = this.value.toLowerCase();
 
             document.querySelectorAll("#unassignedOperatorList .unassigned-operator-item").forEach(item => {
@@ -812,9 +835,9 @@
             if (!tab) return;
 
             const tabId = tab === "bulk" ? "tab-bulk"
-                         : tab === "unassigned" ? "tab-unassigned"
-                         : tab === "current" ? "tab-current"
-                         : null;
+                : tab === "unassigned" ? "tab-unassigned"
+                    : tab === "current" ? "tab-current"
+                        : null;
 
             if (!tabId) return;
 

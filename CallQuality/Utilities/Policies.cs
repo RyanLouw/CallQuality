@@ -14,10 +14,6 @@ public sealed class ItRequirement : IAuthorizationRequirement { }
 
 public sealed class AssessorOrManagerRequirement : IAuthorizationRequirement { }
 
-public sealed class ReassessorRequirement : IAuthorizationRequirement { }
-
-public sealed class ManagerOrReassessorRequirement : IAuthorizationRequirement { }
-
 public static class ClaimsHelpers
 {
     public static Guid? GetUserId(ClaimsPrincipal user)
