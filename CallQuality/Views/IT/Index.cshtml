@@ -79,6 +79,13 @@
                 Bulk Assign
             </button>
         </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-bulk-secondary" data-bs-toggle="tab"
+                    data-bs-target="#pane-bulk-secondary" type="button" role="tab"
+                    aria-controls="pane-bulk-secondary" aria-selected="false">
+                Bulk Secondary Assessor
+            </button>
+        </li>
     </ul>
 
     <div class="tab-content pt-3" id="assignTabsContent">
@@ -523,10 +530,169 @@
             </div>
 
         </div>
+        <div class="tab-pane fade" id="pane-bulk-secondary" role="tabpanel" aria-labelledby="tab-bulk-secondary">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5 mb-3">Assign secondary coverage</h2>
+                    @if (TempData["BulkSecondaryMessage"] is string message)
+                    {
+                        <div class="alert alert-success" role="status">@message</div>
+                    }
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="bulkPrimaryAssessor">Primary assessor</label>
+                            <select id="bulkPrimaryAssessor" class="form-select" required>
+                                <option value="">Select an assessor</option>
+                                @foreach (var assessor in Model.Assessors.Where(a => a.DeletedAtUtc == null).OrderBy(a => a.AssessorName))
+                                {
+                                    var count = Model.OperatorAssignments.Count(row => row.AssessorId == assessor.AssessorId);
+                                    if (count > 0)
+                                    {
+                                        <option value="@assessor.AssessorId">
+                                            @assessor.AssessorName (@count operators)
+                                        </option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="bulkSecondaryAssessor">Secondary assessor</label>
+                            <select id="bulkSecondaryAssessor" class="form-select" required disabled>
+                                <option value="">Select a secondary assessor</option>
+                                <option value="none">None</option>
+                                @foreach (var assessor in Model.Assessors.Where(a => a.DeletedAtUtc == null).OrderBy(a => a.AssessorName))
+                                {
+                                    <option value="@assessor.AssessorId">@assessor.AssessorName</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-end mt-3">
+                        <button id="previewBulkSecondary" type="button" class="btn btn-success" disabled>Assign selected</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="bulkSecondaryModal" tabindex="-1" aria-labelledby="bulkSecondaryTitle" aria-hidden="true">
+    <div class="modal-dialog">
+        <form id="bulkSecondaryForm" class="modal-content">
+            @Html.AntiForgeryToken()
+            <div class="modal-header">
+                <h2 id="bulkSecondaryTitle" class="modal-title h5">Confirm secondary coverage</h2>
+                <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p id="bulkSecondarySummary"></p>
+                <p>This replaces the secondary assessor and both dates for every operator assigned to the primary assessor.</p>
+                <div class="row g-3" id="bulkSecondaryDates">
+                    <div class="col-sm-6">
+                        <label for="bulkSecondaryStart" class="form-label">Start date</label>
+                        <input id="bulkSecondaryStart" type="date" class="form-control" required />
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="bulkSecondaryEnd" class="form-label">End date</label>
+                        <input id="bulkSecondaryEnd" type="date" class="form-control" required />
+                    </div>
+                </div>
+                <div id="bulkSecondaryError" class="alert alert-danger mt-3 d-none" role="alert"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button id="confirmBulkSecondary" type="submit" class="btn btn-success">Confirm assignment</button>
+            </div>
+        </form>
     </div>
 </div>
 
 @section Scripts {
+    <script>
+        (() => {
+            const primary = document.getElementById("bulkPrimaryAssessor");
+            const secondary = document.getElementById("bulkSecondaryAssessor");
+            const preview = document.getElementById("previewBulkSecondary");
+            const form = document.getElementById("bulkSecondaryForm");
+            const start = document.getElementById("bulkSecondaryStart");
+            const end = document.getElementById("bulkSecondaryEnd");
+            const confirm = document.getElementById("confirmBulkSecondary");
+            const error = document.getElementById("bulkSecondaryError");
+            function updatePreview() {
+                secondary.disabled = !primary.value;
+                if (primary.value === secondary.value) {
+                    secondary.value = "";
+                }
+
+                for (const option of secondary.options) {
+                    const isPrimary = option.value !== "" && option.value === primary.value;
+                    option.disabled = isPrimary;
+                    option.hidden = isPrimary;
+                }
+
+                preview.disabled = !primary.value || !secondary.value;
+            }
+
+            primary.addEventListener("change", updatePreview);
+            secondary.addEventListener("change", updatePreview);
+            updatePreview();
+
+            preview.addEventListener("click", () => {
+                const today = new Intl.DateTimeFormat("sv-SE", {
+                    timeZone: "Africa/Johannesburg", year: "numeric", month: "2-digit", day: "2-digit"
+                }).format(new Date());
+                const clearing = secondary.value === "none";
+                document.getElementById("bulkSecondaryDates").classList.toggle("d-none", clearing);
+                start.disabled = clearing;
+                end.disabled = clearing;
+                start.min = today;
+                start.value = today;
+                end.min = today;
+                end.value = "";
+                error.classList.add("d-none");
+                document.getElementById("bulkSecondarySummary").textContent =
+                    primary.selectedOptions[0].text.trim() + " → " + secondary.selectedOptions[0].text;
+                bootstrap.Modal.getOrCreateInstance(document.getElementById("bulkSecondaryModal")).show();
+            });
+
+            start.addEventListener("change", () => { end.min = start.value || start.min; });
+            form.addEventListener("submit", async event => {
+                event.preventDefault();
+                confirm.disabled = true;
+                error.classList.add("d-none");
+
+                try {
+                    const response = await fetch('@Url.Action("BulkAssignSecondary", "IT")', {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "RequestVerificationToken": form.querySelector('[name="__RequestVerificationToken"]').value
+                        },
+                        body: JSON.stringify({
+                            assessorId: Number(primary.value),
+                            secondaryAssessorId: secondary.value === "none" ? null : Number(secondary.value),
+                            startDate: start.disabled ? null : start.value,
+                            endDate: end.disabled ? null : end.value
+                        })
+                    });
+                    if (!response.ok) {
+                        const data = await response.json().catch(() => null);
+                        throw new Error(data?.message ?? "Secondary coverage could not be saved.");
+                    }
+
+                    const url = new URL(window.location.href);
+                    url.searchParams.set("tab", "bulk-secondary");
+                    window.location.assign(url);
+                } catch (exception) {
+                    error.textContent = exception.message || "Secondary coverage could not be saved.";
+                    error.classList.remove("d-none");
+                } finally {
+                    confirm.disabled = false;
+                }
+            });
+        })();
+    </script>
+
     <script>
 
         document.querySelectorAll(".btn-edit-assignment").forEach(btn => {
@@ -755,6 +921,7 @@
                 if (id === "tab-current") url.searchParams.set("tab", "current");
                 if (id === "tab-unassigned") url.searchParams.set("tab", "unassigned");
                 if (id === "tab-bulk") url.searchParams.set("tab", "bulk");
+                if (id === "tab-bulk-secondary") url.searchParams.set("tab", "bulk-secondary");
 
                 history.replaceState({}, "", url.toString());
             });
@@ -835,9 +1002,10 @@
             if (!tab) return;
 
             const tabId = tab === "bulk" ? "tab-bulk"
-                : tab === "unassigned" ? "tab-unassigned"
-                    : tab === "current" ? "tab-current"
-                        : null;
+                         : tab === "bulk-secondary" ? "tab-bulk-secondary"
+                         : tab === "unassigned" ? "tab-unassigned"
+                         : tab === "current" ? "tab-current"
+                         : null;
 
             if (!tabId) return;
 

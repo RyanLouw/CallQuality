@@ -65,6 +65,44 @@ public class ITController : Controller
         });
     }
 
+    [HttpPost("BulkAssignSecondary")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> BulkAssignSecondary([FromBody] BulkSecondaryAssignmentRequest? request)
+    {
+        var timeZone = TimeZoneInfo.FindSystemTimeZoneById("Africa/Johannesburg");
+        var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, timeZone));
+
+        if (request is null || !ModelState.IsValid || request.AssessorId <= 0 || request.SecondaryAssessorId is <= 0 ||
+            request.AssessorId == request.SecondaryAssessorId)
+        {
+            return BadRequest(new { message = "Select a primary assessor and a different secondary assessor." });
+        }
+
+        if (request.SecondaryAssessorId.HasValue &&
+            (request.StartDate is not DateOnly start || request.EndDate is not DateOnly end ||
+             start < today || end < start))
+        {
+            return BadRequest(new { message = "Choose a start date from today onward and an end date on or after it." });
+        }
+
+        var changed = await _operatorAssignmentManager.BulkUpdateSecondaryAssignmentsAsync(
+            request.AssessorId, request.SecondaryAssessorId,
+            request.SecondaryAssessorId.HasValue ? request.StartDate : null,
+            request.SecondaryAssessorId.HasValue ? request.EndDate : null);
+        if (changed is not int count)
+        {
+            return BadRequest(new { message = "Both assessors must exist and be active." });
+        }
+
+        TempData["BulkSecondaryMessage"] = count == 0
+            ? "No assignments needed updating."
+            : $"Updated {count} assignment(s).";
+        return Ok(new { changed = count });
+    }
+
+    public sealed record BulkSecondaryAssignmentRequest(
+        int AssessorId, int? SecondaryAssessorId, DateOnly? StartDate, DateOnly? EndDate);
+
     [HttpPost("DeleteAssignment")]
     public async Task<IActionResult> DeleteAssignment([FromBody] DeleteAssignmentRequest? req)
     {
