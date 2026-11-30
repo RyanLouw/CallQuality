@@ -1043,7 +1043,7 @@ public class CallQualityDataAccess : ICallQualityDataAccess
         return true;
     }
 
-    public async Task UpdateAssignmentAsync( int rowKey, int assessorId, int? secondaryAssessorId, int[] assignmentRowKeys, DateTime? start, DateTime? end, string changedBy)
+    public async Task UpdateAssignmentAsync( int rowKey, int assessorId, int? secondaryAssessorId, DateTime? start, DateTime? end, string changedBy)
     {
         await using var transaction = await _context.Database.BeginTransactionAsync();
 
