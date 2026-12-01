@@ -163,7 +163,20 @@ public class OperatorManager : IOperatorManager
             end?.ToDateTime(TimeOnly.MinValue), changedBy.ToString());
     }
 
-    public Task UpdateSecondaryAssignmentAsync(int rowKey, int? secondaryAssessorId, DateTime? start, DateTime? end)
+    public async Task<int?> BulkUpdateSecondaryAssignmentsAsync(
+        int assessorId, int? secondaryAssessorId, int[] assignmentRowKeys, DateOnly? start, DateOnly? end)
+    {
+        if (_userSession.GetCurrentUserId() is not Guid changedBy)
+        {
+            return null;
+        }
+
+        return await _CallQualityDataAccess.BulkUpdateSecondaryAssignmentsAsync(
+            assessorId, secondaryAssessorId, assignmentRowKeys, start?.ToDateTime(TimeOnly.MinValue),
+            end?.ToDateTime(TimeOnly.MinValue), changedBy.ToString());
+    }
+
+    public  Task UpdateSecondaryAssignmentAsync(int rowKey, int? secondaryAssessorId, DateTime? start, DateTime? end)
     {
         var user = _userSession.GetCurrentUserId().ToString();
         return _CallQualityDataAccess.UpdateSecondaryAssignmentAsync(rowKey, secondaryAssessorId, start, end, user);

@@ -1003,7 +1003,100 @@ public class CallQualityDataAccess : ICallQualityDataAccess
             await transaction.CommitAsync();
         }
     }
-    public async Task UpdateAssignmentAsync(int rowKey, int assessorId, int? secondaryAssessorId, DateTime? start, DateTime? end, string changedBy)
+
+    public async Task<int?> BulkUpdateSecondaryAssignmentsAsync(
+        int assessorId, int? secondaryAssessorId, int[] assignmentRowKeys, DateTime? start, DateTime? end, string changedBy)
+    {
+        await using var transaction = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+        var activeCount = await _context.Assessors.CountAsync(assessor =>
+            (assessor.AssessorId == assessorId || assessor.AssessorId == secondaryAssessorId) &&
+            assessor.DeletedAtUtc == null);
+        if (activeCount != (secondaryAssessorId.HasValue ? 2 : 1))
+        {
+            return null;
+        }
+
+        var rows = await _context.OperatorAssignment
+            .Where(row => row.AssessorId == assessorId && assignmentRowKeys.Contains(row.RowKey))
+            .ToListAsync();
+
+        if (rows.Count != assignmentRowKeys.Length || rows.Count == 0)
+        {
+            return null;
+        }
+
+        var changed = 0;
+        foreach (var row in rows)
+        {
+            if (ApplySecondaryAssignment(row, secondaryAssessorId, start, end, changedBy))
+            {
+                changed++;
+            }
+        }
+
+        await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
+        return changed;
+    }
+
+    private bool ApplySecondaryAssignment(
+        OperatorAssignment row, int? secondaryAssessorId, DateTime? start, DateTime? end, string changedBy)
+    {
+        var oldSecondaryAssessorId = row.AssessorIdSecondary;
+        var oldStart = row.SecondaryStartDate;
+        var oldEnd = row.SecondaryEndDate;
+
+        var hasChanges =
+            oldSecondaryAssessorId != secondaryAssessorId ||
+            oldStart != start ||
+            oldEnd != end;
+
+        if (!hasChanges)
+            return false;
+
+        var log = new OperatorAssignmentChangeLog
+        {
+            OperatorAssignmentRowKey = row.RowKey,
+            OperatorId = row.OperatorId,
+
+            ActionType = "UPDATE",
+
+            OldAssessorId = row.AssessorId,
+            NewAssessorId = row.AssessorId,
+
+            OldAssessorIdSecondary = oldSecondaryAssessorId,
+            NewAssessorIdSecondary = secondaryAssessorId,
+
+            OldSecondaryStartDate = oldStart,
+            NewSecondaryStartDate = start,
+
+            OldSecondaryEndDate = oldEnd,
+            NewSecondaryEndDate = end,
+
+            ChangedBy = changedBy,
+            ChangedOn = DateTime.UtcNow,
+
+            ChangeSummary = BuildChangeSummary(
+                row.AssessorId,
+                row.AssessorId,
+                oldSecondaryAssessorId,
+                secondaryAssessorId,
+                oldStart,
+                start,
+                oldEnd,
+                end)
+        };
+
+        row.AssessorIdSecondary = secondaryAssessorId;
+        row.SecondaryStartDate = start;
+        row.SecondaryEndDate = end;
+
+        _context.OperatorAssignmentChangeLog.Add(log);
+
+        return true;
+    }
+
+    public async Task UpdateAssignmentAsync( int rowKey, int assessorId, int? secondaryAssessorId, DateTime? start, DateTime? end, string changedBy)
     {
         await using var transaction = await _context.Database.BeginTransactionAsync();
 
