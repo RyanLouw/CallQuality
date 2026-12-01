@@ -79,6 +79,20 @@
                 Bulk Assign
             </button>
         </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-delete-assessment" data-bs-toggle="tab"
+                    data-bs-target="#pane-delete-assessment" type="button" role="tab"
+                    aria-controls="pane-delete-assessment" aria-selected="false">
+                Delete Assessment
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-delete-reassessment" data-bs-toggle="tab"
+                    data-bs-target="#pane-delete-reassessment" type="button" role="tab"
+                    aria-controls="pane-delete-reassessment" aria-selected="false">
+                Delete Reassessment
+            </button>
+        </li>
     </ul>
 
     <div class="tab-content pt-3" id="assignTabsContent">
@@ -523,6 +537,18 @@
             </div>
 
         </div>
+        <div class="tab-pane fade" id="pane-delete-assessment" role="tabpanel" aria-labelledby="tab-delete-assessment">
+            <h2 class="h5">Delete Assessment</h2>
+            <p class="text-muted">Assessments originally completed in the past 30 days.</p>
+            <div class="assessment-delete-list" aria-live="polite"
+                 data-url='@Url.Action("DeleteAssessmentList", "IT", new { reassessedOnly = false })'></div>
+        </div>
+        <div class="tab-pane fade" id="pane-delete-reassessment" role="tabpanel" aria-labelledby="tab-delete-reassessment">
+            <h2 class="h5">Delete Reassessment</h2>
+            <p class="text-muted">Reassessed assessments originally completed in the past 30 days.</p>
+            <div class="assessment-delete-list" aria-live="polite"
+                 data-url='@Url.Action("DeleteAssessmentList", "IT", new { reassessedOnly = true })'></div>
+        </div>
     </div>
 </div>
 
@@ -755,6 +781,8 @@
                 if (id === "tab-current") url.searchParams.set("tab", "current");
                 if (id === "tab-unassigned") url.searchParams.set("tab", "unassigned");
                 if (id === "tab-bulk") url.searchParams.set("tab", "bulk");
+                if (id === "tab-delete-assessment") url.searchParams.set("tab", "delete-assessment");
+                if (id === "tab-delete-reassessment") url.searchParams.set("tab", "delete-reassessment");
 
                 history.replaceState({}, "", url.toString());
             });
@@ -829,12 +857,37 @@
             }
         });
 
+        document.querySelectorAll("#tab-delete-assessment, #tab-delete-reassessment").forEach(button => {
+            const panelId = button.getAttribute("aria-controls");
+            const list = panelId ? document.getElementById(panelId)?.querySelector(".assessment-delete-list") : null;
+            if (!(list instanceof HTMLElement) || !list.dataset.url) return;
+            const url = list.dataset.url;
+
+            button.addEventListener("shown.bs.tab", async () => {
+                if (list.dataset.loading === "true") return;
+
+                list.dataset.loading = "true";
+                list.textContent = "Loading assessments…";
+                try {
+                    const response = await fetch(url);
+                    if (!response.ok) throw new Error();
+                    list.innerHTML = await response.text();
+                } catch {
+                    list.textContent = "Could not load assessments. Reopen the tab to retry.";
+                } finally {
+                    delete list.dataset.loading;
+                }
+            });
+        });
+
         (function () {
             const url = new URL(window.location.href);
             const tab = url.searchParams.get("tab");
             if (!tab) return;
 
-            const tabId = tab === "bulk" ? "tab-bulk"
+            const tabId = tab === "delete-assessment" ? "tab-delete-assessment"
+                : tab === "delete-reassessment" ? "tab-delete-reassessment"
+                : tab === "bulk" ? "tab-bulk"
                 : tab === "unassigned" ? "tab-unassigned"
                     : tab === "current" ? "tab-current"
                         : null;

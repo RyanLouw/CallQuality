@@ -28,6 +28,8 @@ public interface ICallQualityDataAccess
     Task<List<AssessmentDateRangeResult>> GetAssessmentsByDateRangeAsync(DateTime startDate, CancellationToken cancellationToken = default);
     Task<int?> GetAssessmentTypeIdByDepartmentAsync(string? department);
     Task<List<AssessmentType>> GetAssessmentTypesAsync();
+    Task<List<AssessmentAdminListRow>> GetAssessmentAdminListAsync(
+        DateTime from, DateTime to, bool reassessedOnly, CancellationToken cancellationToken);
     Task<Assessment?> GetAssessmentViewAsync(int assessmentId);
     Task<string?> GetAssessorNameFromAssessment(int assessmentID);
     Task<List<string?>> GetAssessorsAsync(DateTime startDate, DateTime endDate);

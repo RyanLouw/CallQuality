@@ -1,5 +1,6 @@
 ﻿using CallQuality.Core.Manager.OperatorAssignmentManager;
 using CallQuality.Models;
+using CallQuality.Core.DataAccess.CallQualityDataAccess.CQ;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -22,6 +23,21 @@ public class ITController : Controller
     {
         var model = await _operatorAssignmentManager.GetAssignmentAsync(managerId);
         return View(model);
+    }
+
+    [HttpGet("DeleteAssessmentList")]
+    public async Task<IActionResult> DeleteAssessmentList(
+        [FromServices] ICallQualityDataAccess assessments,
+        [FromQuery] bool reassessedOnly,
+        CancellationToken cancellationToken)
+    {
+        var timeZone = TimeZoneInfo.FindSystemTimeZoneById("Africa/Johannesburg");
+        var now = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, timeZone);
+        var rows = await assessments.GetAssessmentAdminListAsync(
+            now.AddDays(-30), now, reassessedOnly, cancellationToken);
+
+        ViewData["ReassessedOnly"] = reassessedOnly;
+        return PartialView("_DeleteAssessmentList", rows);
     }
 
     [HttpPost("BulkAssign")]

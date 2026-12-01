@@ -495,6 +495,20 @@ public class CallQualityDataAccess : ICallQualityDataAccess
         }
     }
 
+    public Task<List<AssessmentAdminListRow>> GetAssessmentAdminListAsync(
+        DateTime from, DateTime to, bool reassessedOnly, CancellationToken cancellationToken)
+    {
+        return _context.Assessments.AsNoTracking()
+            .Where(assessment => assessment.AssessedOn >= from && assessment.AssessedOn <= to &&
+                (!reassessedOnly || assessment.IsReassessed == true))
+            .OrderByDescending(assessment => assessment.AssessedOn)
+            .ThenByDescending(assessment => assessment.AssessmentId)
+            .Select(assessment => new AssessmentAdminListRow(
+                assessment.AssessmentId, assessment.AssessedOn!.Value, assessment.AssessedBy,
+                assessment.Extension, assessment.PharmacyName, assessment.ReassessedOn, assessment.ReassessedBy))
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<Assessment?> GetAssessmentViewAsync(int assessmentId)
     {
         try
