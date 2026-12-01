@@ -6,6 +6,14 @@
 		<ImplicitUsings>enable</ImplicitUsings>
 	</PropertyGroup>
 
+	<PropertyGroup>
+		<CallQualityServiceDefaultsProject Condition="'$(CallQualityServiceDefaultsProject)' == ''">..\HW.CallMonitor.System.ServiceDefaults\HW.CallMonitor.System.ServiceDefaults.csproj</CallQualityServiceDefaultsProject>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="Exists('$(CallQualityServiceDefaultsProject)')">
+		<DefineConstants>$(DefineConstants);CALLQUALITY_SERVICE_DEFAULTS</DefineConstants>
+	</PropertyGroup>
+
 	<ItemGroup>
 		<PackageReference Include="ClosedXML" Version="0.105.0" />
 		<PackageReference Include="HW.CentralConfig.Package" Version="2026.7.24.2" />
@@ -24,8 +32,8 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\CallQuality.DataAccess\CallQuality.Core.csproj" />
-		<ProjectReference Include="..\HW.CallMonitor.System.ServiceDefaults\HW.CallMonitor.System.ServiceDefaults.csproj" />
+		<ProjectReference Include="..\CallQuality.Core\CallQuality.Core.csproj" />
+		<ProjectReference Include="$(CallQualityServiceDefaultsProject)" Condition="Exists('$(CallQualityServiceDefaultsProject)')" />
 	</ItemGroup>
 
 	<ItemGroup>

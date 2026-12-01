@@ -37,7 +37,9 @@ using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
 
+#if CALLQUALITY_SERVICE_DEFAULTS
 builder.AddServiceDefaults();
+#endif
 await builder.AddCentralConfigAsync();
 
 try
