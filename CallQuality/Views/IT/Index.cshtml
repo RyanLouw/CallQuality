@@ -625,19 +625,19 @@
         </div>
     </div>
 </div>
-        <div class="tab-pane fade" id="pane-delete-assessment" role="tabpanel" aria-labelledby="tab-delete-assessment">
-            <h2 class="h5">Delete Assessment</h2>
-            <p class="text-muted">Assessments originally completed in the past 30 days.</p>
-            <div class="assessment-delete-list" aria-live="polite"
-                 data-url='@Url.Action("DeleteAssessmentList", "IT", new { reassessedOnly = false })'></div>
-        </div>
-        <div class="tab-pane fade" id="pane-delete-reassessment" role="tabpanel" aria-labelledby="tab-delete-reassessment">
-            <h2 class="h5">Delete Reassessment</h2>
-            <p class="text-muted">Reassessed assessments originally completed in the past 30 days.</p>
-            <div class="assessment-delete-list" aria-live="polite"
-                 data-url='@Url.Action("DeleteAssessmentList", "IT", new { reassessedOnly = true })'></div>
-        </div>
-    </div>
+<div class="tab-pane fade" id="pane-delete-assessment" role="tabpanel" aria-labelledby="tab-delete-assessment">
+    <h2 class="h5">Delete Assessment</h2>
+    <p class="text-muted">Assessments originally completed in the past 30 days.</p>
+    <div class="assessment-delete-list" aria-live="polite"
+         data-url='@Url.Action("DeleteAssessmentList", "IT", new { reassessedOnly = false })'></div>
+</div>
+<div class="tab-pane fade" id="pane-delete-reassessment" role="tabpanel" aria-labelledby="tab-delete-reassessment">
+    <h2 class="h5">Delete Reassessment</h2>
+    <p class="text-muted">Reassessed assessments originally completed in the past 30 days.</p>
+    <div class="assessment-delete-list" aria-live="polite"
+         data-url='@Url.Action("DeleteAssessmentList", "IT", new { reassessedOnly = true })'></div>
+</div>
+</div>
 </div>
 
 <div class="modal fade" id="bulkSecondaryModal" tabindex="-1" aria-labelledby="bulkSecondaryTitle" aria-hidden="true">
@@ -1150,11 +1150,11 @@
 
             const tabId = tab === "delete-assessment" ? "tab-delete-assessment"
                 : tab === "delete-reassessment" ? "tab-delete-reassessment"
-                : tab === "bulk-secondary" ? "tab-bulk-secondary"
-                : tab === "bulk" ? "tab-bulk"
-                : tab === "unassigned" ? "tab-unassigned"
-                : tab === "current" ? "tab-current"
-                : null;
+                    : tab === "bulk-secondary" ? "tab-bulk-secondary"
+                        : tab === "bulk" ? "tab-bulk"
+                            : tab === "unassigned" ? "tab-unassigned"
+                                : tab === "current" ? "tab-current"
+                                    : null;
 
             if (!tabId) return;
 

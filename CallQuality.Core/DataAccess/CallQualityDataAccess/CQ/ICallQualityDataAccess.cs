@@ -58,7 +58,7 @@ public interface ICallQualityDataAccess
     Task UpdateAssignmentAsync(int rowKey, int assessorId, int? secondaryAssessorId, DateTime? start, DateTime? end, string changedBy);
     Task<bool> UpdateQuestionAsync(Questions request);
     Task<bool> UpdateQuestionOrderAsync(SubGroupType request);
-  
+
     Task<int?> BulkUpdateSecondaryAssignmentsAsync(int assessorId, int? secondaryAssessorId, int[] assignmentRowKeys, DateTime? start, DateTime? end, string changedBy);
     Task UpdateSecondaryAssignmentAsync(int rowKey, int? secondaryAssessorId, DateTime? start, DateTime? end, string changedBy);
     Task<List<AssessmentAdminListRow>> GetAssessmentAdminListAsync(DateTime from, DateTime to, bool reassessedOnly, CancellationToken cancellationToken);

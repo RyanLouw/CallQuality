@@ -18,9 +18,7 @@ public partial class AssessorsDTO
     public int AssessorId { get; set; }
 
     public string? AssessorName { get; set; }
-
     public DateTime? DeletedAtUtc { get; set; }
-
     public virtual ICollection<AssessmentsDTO> Assessments { get; set; } = new List<AssessmentsDTO>();
 
     public virtual ICollection<OperatorAssignmentsDTO> OperatorAssignmentsAssessor { get; set; } = new List<OperatorAssignmentsDTO>();

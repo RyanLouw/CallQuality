@@ -176,7 +176,7 @@ public class OperatorManager : IOperatorManager
             end?.ToDateTime(TimeOnly.MinValue), changedBy.ToString());
     }
 
-    public  Task UpdateSecondaryAssignmentAsync(int rowKey, int? secondaryAssessorId, DateTime? start, DateTime? end)
+    public Task UpdateSecondaryAssignmentAsync(int rowKey, int? secondaryAssessorId, DateTime? start, DateTime? end)
     {
         var user = _userSession.GetCurrentUserId().ToString();
         return _CallQualityDataAccess.UpdateSecondaryAssignmentAsync(rowKey, secondaryAssessorId, start, end, user);
