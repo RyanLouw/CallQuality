@@ -1,0 +1,64 @@
+@model IReadOnlyList<CallQuality.Core.DataAccess.CallQualityDataAccess.CQ.AssessmentAdminListRow>
+
+@{
+    var reassessedOnly = ViewData["ReassessedOnly"] is true;
+    var deleteAction = reassessedOnly ? "DeleteReassessment" : "DeleteAssessment";
+    var confirmation = reassessedOnly
+        ? "Delete this reassessment? The original assessment will be kept."
+        : "Soft-delete this assessment and remove it from the delete lists?";
+}
+
+@if (Model.Count == 0)
+{
+    <p class="text-muted">No matching assessments in the past 30 days.</p>
+}
+else
+{
+    <p class="text-muted">@Model.Count record(s)</p>
+    <div class="table-responsive">
+        <table class="table table-sm table-striped align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Assessment ID</th>
+                    <th scope="col">Assessed on</th>
+                    <th scope="col">Assessed by</th>
+                    <th scope="col">Operator extension</th>
+                    <th scope="col">Pharmacy</th>
+                    @if (reassessedOnly)
+                    {
+                        <th scope="col">Reassessed on</th>
+                        <th scope="col">Reassessed by</th>
+                    }
+                    <th scope="col">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model)
+                {
+                    <tr>
+                        <td>@row.AssessmentId</td>
+                        <td>@row.AssessedOn.ToString("yyyy-MM-dd HH:mm")</td>
+                        <td>@row.AssessedBy</td>
+                        <td>@row.Extension</td>
+                        <td>@row.PharmacyName</td>
+                        @if (reassessedOnly)
+                        {
+                            <td>@(row.ReassessedOn?.ToString("yyyy-MM-dd HH:mm"))</td>
+                            <td>@row.ReassessedBy</td>
+                        }
+                        <td>
+                            <form asp-controller="IT" asp-action="@deleteAction" method="post" class="assessment-delete-form"
+                                  data-confirm="@confirmation">
+                                <input type="hidden" name="assessmentId" value="@row.AssessmentId" />
+                                <button type="submit" class="btn btn-outline-danger btn-sm"
+                                        aria-label="Delete record for assessment @row.AssessmentId">
+                                    Delete
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

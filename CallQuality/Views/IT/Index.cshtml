@@ -1,4 +1,4 @@
-﻿﻿@using CallQuality.Core.Manager.OperatorAssignmentManager.Models
+﻿﻿﻿@using CallQuality.Core.Manager.OperatorAssignmentManager.Models
 @using CallQuality.DataAccess.CallQualityDataAccess.Models
 @model AssignmentVM
 @{
@@ -41,6 +41,15 @@
             </button>
         </div>
     </div>
+
+    @if (TempData["AssessmentDeleteSuccess"] is string success)
+    {
+        <div class="alert alert-success" role="status">@success</div>
+    }
+    @if (TempData["AssessmentDeleteNotice"] is string notice)
+    {
+        <div class="alert alert-warning" role="status">@notice</div>
+    }
 
     <!-- Tabs -->
     <ul class="nav nav-tabs" id="assignTabs" role="tablist">
@@ -1074,16 +1083,48 @@
             }
         });
 
+        document.getElementById("assignTabsContent")?.addEventListener("submit", event => {
+            if (event.target instanceof HTMLFormElement && event.target.classList.contains("assessment-delete-form") &&
+                !window.confirm(event.target.dataset.confirm)) {
+                event.preventDefault();
+            }
+        });
+
+        document.querySelectorAll("#tab-delete-assessment, #tab-delete-reassessment").forEach(button => {
+            const panelId = button.getAttribute("aria-controls");
+            const list = panelId ? document.getElementById(panelId)?.querySelector(".assessment-delete-list") : null;
+            if (!(list instanceof HTMLElement) || !list.dataset.url) return;
+            const url = list.dataset.url;
+
+            button.addEventListener("shown.bs.tab", async () => {
+                if (list.dataset.loading === "true") return;
+
+                list.dataset.loading = "true";
+                list.textContent = "Loading assessments…";
+                try {
+                    const response = await fetch(url);
+                    if (!response.ok) throw new Error();
+                    list.innerHTML = await response.text();
+                } catch {
+                    list.textContent = "Could not load assessments. Reopen the tab to retry.";
+                } finally {
+                    delete list.dataset.loading;
+                }
+            });
+        });
+
         (function () {
             const url = new URL(window.location.href);
             const tab = url.searchParams.get("tab");
             if (!tab) return;
 
-            const tabId = tab === "bulk" ? "tab-bulk"
-                         : tab === "bulk-secondary" ? "tab-bulk-secondary"
-                         : tab === "unassigned" ? "tab-unassigned"
-                         : tab === "current" ? "tab-current"
-                         : null;
+            const tabId = tab === "delete-assessment" ? "tab-delete-assessment"
+                : tab === "delete-reassessment" ? "tab-delete-reassessment"
+                : tab === "bulk-secondary" ? "tab-bulk-secondary"
+                : tab === "bulk" ? "tab-bulk"
+                : tab === "unassigned" ? "tab-unassigned"
+                : tab === "current" ? "tab-current"
+                : null;
 
             if (!tabId) return;
 

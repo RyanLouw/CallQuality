@@ -1,7 +1,10 @@
 ﻿using CallQuality.Core.Manager.OperatorAssignmentManager;
 using CallQuality.Models;
+using CallQuality.Utilities;
+using CallQuality.Core.DataAccess.CallQualityDataAccess.CQ;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+
 
 namespace CallQuality.Controllers;
 
@@ -22,6 +25,62 @@ public class ITController : Controller
     {
         var model = await _operatorAssignmentManager.GetAssignmentAsync(managerId);
         return View(model);
+    }
+
+    [HttpGet("DeleteAssessmentList")]
+    public async Task<IActionResult> DeleteAssessmentList(
+        [FromServices] ICallQualityDataAccess assessments,
+        [FromQuery] bool reassessedOnly,
+        CancellationToken cancellationToken)
+    {
+        var timeZone = TimeZoneInfo.FindSystemTimeZoneById("Africa/Johannesburg");
+        var now = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, timeZone);
+        var rows = await assessments.GetAssessmentAdminListAsync(
+            now.AddDays(-30), now, reassessedOnly, cancellationToken);
+
+        ViewData["ReassessedOnly"] = reassessedOnly;
+        return PartialView("_DeleteAssessmentList", rows);
+    }
+
+    [HttpPost("DeleteAssessment")]
+    [ValidateAntiForgeryToken]
+    public Task<IActionResult> DeleteAssessment(
+        [FromServices] ICallQualityDataAccess assessments, [FromForm] int assessmentId,
+        CancellationToken cancellationToken) =>
+        DeleteAssessmentAsync(assessments, assessmentId, false, cancellationToken);
+
+    [HttpPost("DeleteReassessment")]
+    [ValidateAntiForgeryToken]
+    public Task<IActionResult> DeleteReassessment(
+        [FromServices] ICallQualityDataAccess assessments, [FromForm] int assessmentId,
+        CancellationToken cancellationToken) =>
+        DeleteAssessmentAsync(assessments, assessmentId, true, cancellationToken);
+
+    private async Task<IActionResult> DeleteAssessmentAsync(
+        ICallQualityDataAccess assessments, int assessmentId, bool reassessmentOnly,
+        CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid || assessmentId <= 0)
+        {
+            return BadRequest();
+        }
+
+        if (ClaimsHelpers.GetUserId(User) is not Guid actorId || actorId == Guid.Empty)
+        {
+            return Forbid();
+        }
+
+        var changed = await assessments.DeleteAssessmentAdminAsync(
+            assessmentId, actorId, reassessmentOnly, cancellationToken);
+
+        TempData[changed ? "AssessmentDeleteSuccess" : "AssessmentDeleteNotice"] = changed
+            ? (reassessmentOnly ? "Reassessment deleted." : "Assessment deleted.")
+            : "The record was already removed or is no longer available.";
+
+        return RedirectToAction(nameof(Index), new
+        {
+            tab = reassessmentOnly ? "delete-reassessment" : "delete-assessment"
+        });
     }
 
     [HttpPost("BulkAssign")]
