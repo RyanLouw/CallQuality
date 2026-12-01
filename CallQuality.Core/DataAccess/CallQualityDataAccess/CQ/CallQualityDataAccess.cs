@@ -498,11 +498,16 @@ public class CallQualityDataAccess : ICallQualityDataAccess
     public async Task<bool> DeleteAssessmentAdminAsync(
         int assessmentId, Guid actorId, bool reassessmentOnly, CancellationToken cancellationToken)
     {
-        FormattableString command = reassessmentOnly
-            ? $"EXEC dbo.ClearAssessmentReassessment @AssessmentId = {assessmentId}, @ChangedByUserId = {actorId}"
-            : $"EXEC dbo.SoftDeleteAssessment @AssessmentId = {assessmentId}, @ChangedByUserId = {actorId}";
+        var command = reassessmentOnly
+            ? "EXEC dbo.ClearAssessmentReassessment @AssessmentId, @ChangedByUserId"
+            : "EXEC dbo.SoftDeleteAssessment @AssessmentId, @ChangedByUserId";
 
-        var result = await _context.Database.SqlQuery<int>(command).ToListAsync(cancellationToken);
+        var result = await _context.Database.SqlQueryRaw<int>(
+                command,
+                new SqlParameter("@AssessmentId", SqlDbType.Int) { Value = assessmentId },
+                new SqlParameter("@ChangedByUserId", SqlDbType.UniqueIdentifier) { Value = actorId })
+            .ToListAsync(cancellationToken);
+
         return result.Single() == 1;
     }
 
