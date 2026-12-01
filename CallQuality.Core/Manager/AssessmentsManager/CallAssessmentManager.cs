@@ -125,10 +125,10 @@ public class CallAssessmentManager : ICallAssessmentManager
                             AssessmentId = row.AssessmentId,
                             QuestionId = row.QuestionId,
                             AssessorAnswer = row.AssessorAnswer,
-                            ReassessorAnswer = row.ReassessorAnswer,
+                            ReassessorAnswer = first.IsReassessed == true ? row.ReassessorAnswer : null,
                             Score = row.Score,
-                            ReassessorNote = row.ReassessorNote,
-                            IsNa = row.IsNa ?? false,
+                            ReassessorNote = first.IsReassessed == true ? row.ReassessorNote : null,
+                            IsNa = first.IsReassessed == true ? row.IsNa ?? false : row.AssessorAnswer == null,
 
                             Question = new QuestionDTO
                             {
@@ -276,7 +276,7 @@ public class CallAssessmentManager : ICallAssessmentManager
         };
     }
 
-    private static bool MatchesSearch(AssessmentDTO assessment,string search)
+    private static bool MatchesSearch(AssessmentDTO assessment, string search)
     {
         return ContainsIgnoreCase(assessment.PharmacyName, search)
                || ContainsIgnoreCase(assessment.AssessedBy, search)
@@ -695,9 +695,9 @@ public class CallAssessmentManager : ICallAssessmentManager
         return result;
     }
 
-    public async Task<byte[]?> GetRecordingFileAsync(string recordingId,CancellationToken cancellationToken = default)
+    public async Task<byte[]?> GetRecordingFileAsync(string recordingId, CancellationToken cancellationToken = default)
     {
-        return await _ThreeCXDataAccess.GetRecordingFileAsync(recordingId,cancellationToken);
+        return await _ThreeCXDataAccess.GetRecordingFileAsync(recordingId, cancellationToken);
     }
 
     private List<string> SanitizeNumbers(string input)
@@ -731,7 +731,7 @@ public class CallAssessmentManager : ICallAssessmentManager
 
         await Task.WhenAll([adUserTask, usersTask]);
 
-        var agent = usersTask.Result.FirstOrDefault(u =>string.Equals(u.Extension, model.AgentExtension, StringComparison.OrdinalIgnoreCase));
+        var agent = usersTask.Result.FirstOrDefault(u => string.Equals(u.Extension, model.AgentExtension, StringComparison.OrdinalIgnoreCase));
 
         var sw = Stopwatch.StartNew();
         var teamlead = agent == null
@@ -742,11 +742,11 @@ public class CallAssessmentManager : ICallAssessmentManager
         var department = agent?.Department;
 
         int? assessmentTypeId = await _db.GetAssessmentTypeIdByDepartmentAsync(department);
-        
+
         sw.Restart();
-        string combinedFeedback = EmailHelper.BuildCombinedFeedbackHtml(model.AutoFeedback,model.AdditionalFeedback);
+        string combinedFeedback = EmailHelper.BuildCombinedFeedbackHtml(model.AutoFeedback, model.AdditionalFeedback);
         Log.Information("Get combinedFeedback took {ElapsedMs}ms", sw.ElapsedMilliseconds);
-        
+
         var assessment = new Assessment
         {
             ContactId = model.Interaction?.ContactID,
@@ -767,7 +767,7 @@ public class CallAssessmentManager : ICallAssessmentManager
 
         if (model.SelectedCall != null)
         {
-            long parsedRecId = long.TryParse(model.SelectedCall.RecordingID,out var rid)
+            long parsedRecId = long.TryParse(model.SelectedCall.RecordingID, out var rid)
                     ? rid
                     : 0;
             sw.Restart();
@@ -853,7 +853,7 @@ public class CallAssessmentManager : ICallAssessmentManager
                 TeamLeader = teamlead
             };
 
-            _=_emailHelper.SendEmailAsync(emailModel);
+            _ = _emailHelper.SendEmailAsync(emailModel);
         }
         catch (Exception ex)
         {
@@ -952,12 +952,12 @@ public class CallAssessmentManager : ICallAssessmentManager
             seconds);
     }
 
-    public async Task<ReassessmentDTO> GetReassessAsync(int assessmentId)
+    public async Task<ReassessmentDTO?> GetReassessAsync(int assessmentId)
     {
         var assessment = await _db.GetAssessmentForReassessmentAsync(assessmentId);
 
         if (assessment == null)
-            return new ReassessmentDTO();
+            return null;
 
         var email = await _adUsersDataAccess.GetUserEmailByExtensionAsync(
             assessment.Extension ?? string.Empty

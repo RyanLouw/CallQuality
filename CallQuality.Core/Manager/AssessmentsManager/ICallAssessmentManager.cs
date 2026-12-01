@@ -17,7 +17,7 @@ public interface ICallAssessmentManager
     Task<string> GetDownloadUrlAsync(string recordingID);
     Task<OperatorAssessmentsVM> GetOperatorAssessmentsAsync(string? ext, string? department, DateOnly? start, DateOnly? end);
     Task<PagedAssessmentVM> GetPagedAssessmentsAsync(DateTime startDate, int possiblePage, int reassessedPage, int pageSize, string? search, string? activeTab);
-    Task<ReassessmentDTO> GetReassessAsync(int assessmentId);
+    Task<ReassessmentDTO?> GetReassessAsync(int assessmentId);
     Task<byte[]?> GetRecordingFileAsync(string recordingId, CancellationToken cancellationToken = default);
     Task<List<SubGroupTypeWithQuestionsDTO>> GetSubGroupsWithQuestionsByIdsAsync(List<int> selectedSubGroupIds);
     Task<NewAssessmentVM> NewAssessment(AgentAssignedVM? agent, bool? ManulalAssessment);

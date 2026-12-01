@@ -17,7 +17,7 @@ namespace CallQuality.Core.Manager.ReportManager.Models
             Assessment = new AssessmentHeaderDTO(assessment);
 
             Questions = assessment.AssessmentDetails
-                .Select(d => new QuestionAnswerDTO(d))
+                .Select(d => new QuestionAnswerDTO(d, assessment.IsReassessed == true))
                 .ToList();
 
             Recordings = assessment.CallDetails
@@ -134,7 +134,7 @@ namespace CallQuality.Core.Manager.ReportManager.Models
         {
         }
 
-        public QuestionAnswerDTO(AssessmentDetail detail)
+        public QuestionAnswerDTO(AssessmentDetail detail, bool isReassessed)
         {
             QuestionID = detail.QuestionId ?? 0;
             Score = detail.Score ?? 0;
@@ -145,9 +145,9 @@ namespace CallQuality.Core.Manager.ReportManager.Models
                 ? "Yes"
                 : "No";
 
-            ReassessorAnswer = detail.ReassessorAnswer?.ToString() ?? string.Empty;
-            ReassessorNote = detail.ReassessorNote ?? string.Empty;
-            IsNA = detail.IsNa;
+            ReassessorAnswer = isReassessed ? detail.ReassessorAnswer?.ToString() ?? string.Empty : string.Empty;
+            ReassessorNote = isReassessed ? detail.ReassessorNote ?? string.Empty : string.Empty;
+            IsNA = isReassessed ? detail.IsNa : !detail.AssessorAnswer.HasValue;
 
             QuestionValue = detail.Question?.QuestionValue ?? "QUESTION NOT FOUND";
         }

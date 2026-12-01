@@ -147,26 +147,26 @@ public class QuestionWithTypesDTO
     {
     }
 
-    public QuestionAnswerDTO(AssessmentDetail detail)
+    public QuestionAnswerDTO(AssessmentDetail detail, bool isReassessed)
     {
         QuestionID = detail.QuestionId ?? 0;
         QuestionValue = detail.Question?.QuestionValue ?? string.Empty;
         Score = detail.Score ?? 0;
 
-        AssessorAnswer = detail.IsNa
+        AssessorAnswer = detail.AssessorAnswer == null
             ? "N/A"
             : detail.AssessorAnswer == true
                 ? "Yes"
                 : "No";
 
-        ReassessorAnswer = detail.ReassessorAnswer == null
+        ReassessorAnswer = !isReassessed || detail.ReassessorAnswer == null
             ? string.Empty
             : detail.ReassessorAnswer == true
                 ? "Yes"
                 : "No";
 
-        ReassessorNote = detail.ReassessorNote;
-        IsNA = detail.IsNa;
+        ReassessorNote = isReassessed ? detail.ReassessorNote : null;
+        IsNA = isReassessed ? detail.IsNa : !detail.AssessorAnswer.HasValue;
     }
 
     public int QuestionID { get; set; }

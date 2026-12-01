@@ -95,6 +95,7 @@ public partial class CallQualityDbContext : DbContext
 
         modelBuilder.Entity<Assessment>(entity =>
         {
+            entity.Property<DateTime?>("DeletedAtUtc");
             entity.HasKey(e => e.AssessmentId);
 
             entity.Property(e => e.AssessmentId).HasColumnName("AssessmentID");
