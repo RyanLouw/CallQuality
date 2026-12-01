@@ -17,7 +17,7 @@ public class ReassessmentDTO
 
         Questions = assessment.AssessmentDetails
             .OrderBy(d => d.QuestionId)
-            .Select(d => new QuestionAnswerDTO(d))
+            .Select(d => new QuestionAnswerDTO(d, assessment.IsReassessed == true))
             .ToList();
 
         Recordings = assessment.CallDetails

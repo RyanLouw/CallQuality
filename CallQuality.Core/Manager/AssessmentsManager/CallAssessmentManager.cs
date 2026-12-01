@@ -125,10 +125,10 @@ public class CallAssessmentManager : ICallAssessmentManager
                             AssessmentId = row.AssessmentId,
                             QuestionId = row.QuestionId,
                             AssessorAnswer = row.AssessorAnswer,
-                            ReassessorAnswer = row.ReassessorAnswer,
+                            ReassessorAnswer = first.IsReassessed == true ? row.ReassessorAnswer : null,
                             Score = row.Score,
-                            ReassessorNote = row.ReassessorNote,
-                            IsNa = row.IsNa ?? false,
+                            ReassessorNote = first.IsReassessed == true ? row.ReassessorNote : null,
+                            IsNa = first.IsReassessed == true ? row.IsNa ?? false : row.AssessorAnswer == null,
 
                             Question = new QuestionDTO
                             {
@@ -952,12 +952,12 @@ public class CallAssessmentManager : ICallAssessmentManager
             seconds);
     }
 
-    public async Task<ReassessmentDTO> GetReassessAsync(int assessmentId)
+    public async Task<ReassessmentDTO?> GetReassessAsync(int assessmentId)
     {
         var assessment = await _db.GetAssessmentForReassessmentAsync(assessmentId);
 
         if (assessment == null)
-            return new ReassessmentDTO();
+            return null;
 
         var email = await _adUsersDataAccess.GetUserEmailByExtensionAsync(
             assessment.Extension ?? string.Empty

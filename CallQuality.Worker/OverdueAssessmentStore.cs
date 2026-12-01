@@ -6,7 +6,8 @@ namespace CallQuality.Worker;
 public sealed class OverdueAssessmentStore(string connectionString)
 {
     private const string PendingTraining = """
-        EXISTS (
+        assessment.DeletedAtUtc IS NULL
+        AND EXISTS (
             SELECT 1 FROM dbo.AssessmentDetails AS detail
             WHERE detail.AssessmentID = assessment.AssessmentID AND detail.AssessorAnswer = 0
         )

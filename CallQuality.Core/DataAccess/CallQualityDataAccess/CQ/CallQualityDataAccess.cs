@@ -37,7 +37,8 @@ public class CallQualityDataAccess : ICallQualityDataAccess
 
     public async Task<List<string?>> GetAssessorsAsync(DateTime startDate, DateTime endDate)
     {
-        return await _context.Assessments
+        // The listening-time report uses this roster and includes time spent on deleted assessments.
+        return await _context.Assessments.IgnoreQueryFilters()
             .Where(a => a.AssessedOn >= startDate && a.AssessedOn <= endDate && a.AssessedBy != null)
             .Select(a => a.AssessedBy)
             .Distinct()
@@ -80,9 +81,23 @@ public class CallQualityDataAccess : ICallQualityDataAccess
         var p2 = new SqlParameter("@ToDate", toDate);
         var p3 = new SqlParameter("@AssessedBy", assessedBy ?? (object)DBNull.Value);
 
-        return await _context.Database
+        var rows = await _context.Database
             .SqlQueryRaw<AssessorAccuracyReportRow>(sql, p1, p2, p3)
             .ToListAsync();
+
+        var activeReassessments = new HashSet<int>();
+        var ids = rows.Select(row => checked((int)row.AssessmentId)).Distinct();
+        foreach (var batch in ids.Chunk(500))
+        {
+            var matching = await _context.Assessments
+                .Where(assessment => batch.Contains(assessment.AssessmentId) && assessment.IsReassessed == true)
+                .Select(assessment => assessment.AssessmentId)
+                .ToListAsync();
+
+            activeReassessments.UnionWith(matching);
+        }
+
+        return rows.Where(row => activeReassessments.Contains(checked((int)row.AssessmentId))).ToList();
     }
 
     public async Task<List<AssessorTracking_Report>> GetAssessorTrackingReportAsync(
@@ -378,7 +393,7 @@ public class CallQualityDataAccess : ICallQualityDataAccess
             Value = endDate
         };
 
-        return await _context.Database
+        var rows = await _context.Database
             .SqlQueryRaw<AssessmentDateRangeResult>(
                 """
             EXEC dbo.GetAssessmentsByDateRange
@@ -388,6 +403,14 @@ public class CallQualityDataAccess : ICallQualityDataAccess
                 startDateParameter,
                 endDateParameter)
             .ToListAsync(cancellationToken);
+
+        var deletedIds = (await _context.Assessments.IgnoreQueryFilters()
+            .Where(assessment => assessment.AssessedOn >= startDate && assessment.AssessedOn <= endDate &&
+                EF.Property<DateTime?>(assessment, "DeletedAtUtc") != null)
+            .Select(assessment => assessment.AssessmentId)
+            .ToListAsync(cancellationToken)).ToHashSet();
+
+        return rows.Where(row => !deletedIds.Contains(row.AssessmentId)).ToList();
     }
     public async Task<List<AssessmentType>> GetAssessmentTypesAsync()
     {
@@ -515,8 +538,7 @@ public class CallQualityDataAccess : ICallQualityDataAccess
         DateTime from, DateTime to, bool reassessedOnly, CancellationToken cancellationToken)
     {
         return _context.Assessments.AsNoTracking()
-            .Where(assessment => EF.Property<DateTime?>(assessment, "DeletedAtUtc") == null &&
-                assessment.AssessedOn >= from && assessment.AssessedOn <= to &&
+            .Where(assessment => assessment.AssessedOn >= from && assessment.AssessedOn <= to &&
                 (!reassessedOnly || assessment.IsReassessed == true))
             .OrderByDescending(assessment => assessment.AssessedOn)
             .ThenByDescending(assessment => assessment.AssessmentId)
@@ -695,6 +717,7 @@ public class CallQualityDataAccess : ICallQualityDataAccess
 
     public async Task<bool> SaveReassessmentAsync(Assessment request)
     {
+        await using var transaction = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
         var assessment = await _context.Assessments
             .FirstOrDefaultAsync(a => a.AssessmentId == request.AssessmentId);
 
@@ -732,6 +755,7 @@ public class CallQualityDataAccess : ICallQualityDataAccess
 
 
         await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
         return true;
     }
 
@@ -1185,7 +1209,8 @@ public class CallQualityDataAccess : ICallQualityDataAccess
         {
             assessment.AssessmentId,
             OperatorId = assessment.OperatorId!,
-            Answers = assessment.AssessmentDetails.Where(detail => !detail.IsNa)
+            Answers = assessment.AssessmentDetails
+                .Where(detail => assessment.IsReassessed == true ? !detail.IsNa : detail.AssessorAnswer.HasValue)
                 .Select(detail => new
                 {
                     Answer = assessment.IsReassessed == true

@@ -53,7 +53,7 @@ public class AssessorController : Controller
     public async Task<IActionResult> ViewOperatorAssessment([FromRoute] int assessmentId)
     {
         var model = await _service.GetOperatorAssessmentAsync(assessmentId);
-        return View(model);
+        return model is null ? NotFound() : View(model);
     }
 
     [Authorize(Policy = "Assessor")]

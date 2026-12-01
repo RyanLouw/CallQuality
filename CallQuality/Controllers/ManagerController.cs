@@ -261,7 +261,7 @@ public class ManagerController : Controller
     public async Task<IActionResult> Reassess([FromRoute] int id)
     {
         var vm = await _assessments.GetReassessAsync(id);
-        return View(vm);
+        return vm is null ? NotFound() : View(vm);
     }
 
     [Authorize(Policy = "ManagerOrReassessor")]

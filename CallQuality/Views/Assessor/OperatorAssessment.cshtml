@@ -71,28 +71,10 @@
         {
             var item = assessmentGroup.First();
 
-            var reassessedRows = assessmentGroup
-                .Where(x => x.ReassessorAnswer.HasValue)
-                .ToList();
-
-            var isReassessed = reassessedRows.Any();
-
-            var reassessedBy = isReassessed
-                ? "Reassessed"
-                : "—";
-
-            var reassessedOn = isReassessed
-                ? assessmentGroup.Max(x => x.AssessedOn)
-                : null;
-
-            int? reassessmentScore = null;
-
-            if (isReassessed)
-            {
-                reassessmentScore = assessmentGroup
-                    .Where(x => x.ReassessorAnswer.HasValue && x.IsNA != true)
-                    .Sum(x => x.Score ?? 0);
-            }
+            var isReassessed = item.IsReassessed;
+            var reassessedBy = item.ReassessedBy ?? "—";
+            var reassessedOn = item.ReassessedOn;
+            var reassessmentScore = item.ReassessmentScore;
 
             <tr class="clickable-row"
                 data-href="/Assessor/ViewOperatorAssessment/@item.AssessmentID">
