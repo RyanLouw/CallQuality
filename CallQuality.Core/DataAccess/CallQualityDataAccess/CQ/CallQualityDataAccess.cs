@@ -944,6 +944,51 @@ public class CallQualityDataAccess : ICallQualityDataAccess
         if (row == null)
             return;
 
+        if (ApplySecondaryAssignment(row, secondaryAssessorId, start, end, changedBy))
+        {
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
+        }
+    }
+
+    public async Task<int?> BulkUpdateSecondaryAssignmentsAsync(
+        int assessorId, int? secondaryAssessorId, int[] assignmentRowKeys, DateTime? start, DateTime? end, string changedBy)
+    {
+        await using var transaction = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+        var activeCount = await _context.Assessors.CountAsync(assessor =>
+            (assessor.AssessorId == assessorId || assessor.AssessorId == secondaryAssessorId) &&
+            assessor.DeletedAtUtc == null);
+        if (activeCount != (secondaryAssessorId.HasValue ? 2 : 1))
+        {
+            return null;
+        }
+
+        var rows = await _context.OperatorAssignment
+            .Where(row => row.AssessorId == assessorId && assignmentRowKeys.Contains(row.RowKey))
+            .ToListAsync();
+
+        if (rows.Count != assignmentRowKeys.Length || rows.Count == 0)
+        {
+            return null;
+        }
+
+        var changed = 0;
+        foreach (var row in rows)
+        {
+            if (ApplySecondaryAssignment(row, secondaryAssessorId, start, end, changedBy))
+            {
+                changed++;
+            }
+        }
+
+        await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
+        return changed;
+    }
+
+    private bool ApplySecondaryAssignment(
+        OperatorAssignment row, int? secondaryAssessorId, DateTime? start, DateTime? end, string changedBy)
+    {
         var oldSecondaryAssessorId = row.AssessorIdSecondary;
         var oldStart = row.SecondaryStartDate;
         var oldEnd = row.SecondaryEndDate;
@@ -954,7 +999,7 @@ public class CallQualityDataAccess : ICallQualityDataAccess
             oldEnd != end;
 
         if (!hasChanges)
-            return;
+            return false;
 
         var log = new OperatorAssignmentChangeLog
         {
@@ -995,8 +1040,7 @@ public class CallQualityDataAccess : ICallQualityDataAccess
 
         _context.OperatorAssignmentChangeLog.Add(log);
 
-        await _context.SaveChangesAsync();
-        await transaction.CommitAsync();
+        return true;
     }
 
     public async Task UpdateAssignmentAsync( int rowKey, int assessorId, int? secondaryAssessorId, DateTime? start, DateTime? end, string changedBy)
