@@ -495,11 +495,23 @@ public class CallQualityDataAccess : ICallQualityDataAccess
         }
     }
 
+    public async Task<bool> DeleteAssessmentAdminAsync(
+        int assessmentId, Guid actorId, bool reassessmentOnly, CancellationToken cancellationToken)
+    {
+        FormattableString command = reassessmentOnly
+            ? $"EXEC dbo.ClearAssessmentReassessment @AssessmentId = {assessmentId}, @ChangedByUserId = {actorId}"
+            : $"EXEC dbo.SoftDeleteAssessment @AssessmentId = {assessmentId}, @ChangedByUserId = {actorId}";
+
+        var result = await _context.Database.SqlQuery<int>(command).ToListAsync(cancellationToken);
+        return result.Single() == 1;
+    }
+
     public Task<List<AssessmentAdminListRow>> GetAssessmentAdminListAsync(
         DateTime from, DateTime to, bool reassessedOnly, CancellationToken cancellationToken)
     {
         return _context.Assessments.AsNoTracking()
-            .Where(assessment => assessment.AssessedOn >= from && assessment.AssessedOn <= to &&
+            .Where(assessment => EF.Property<DateTime?>(assessment, "DeletedAtUtc") == null &&
+                assessment.AssessedOn >= from && assessment.AssessedOn <= to &&
                 (!reassessedOnly || assessment.IsReassessed == true))
             .OrderByDescending(assessment => assessment.AssessedOn)
             .ThenByDescending(assessment => assessment.AssessmentId)

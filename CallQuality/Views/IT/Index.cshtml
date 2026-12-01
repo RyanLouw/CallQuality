@@ -42,6 +42,15 @@
         </div>
     </div>
 
+    @if (TempData["AssessmentDeleteSuccess"] is string success)
+    {
+        <div class="alert alert-success" role="status">@success</div>
+    }
+    @if (TempData["AssessmentDeleteNotice"] is string notice)
+    {
+        <div class="alert alert-warning" role="status">@notice</div>
+    }
+
     <!-- Tabs -->
     <ul class="nav nav-tabs" id="assignTabs" role="tablist">
         <li class="nav-item" role="presentation">
@@ -854,6 +863,13 @@
             } catch {
                 err.textContent = "Assign failed (network/server error).";
                 err.classList.remove("d-none");
+            }
+        });
+
+        document.getElementById("assignTabsContent")?.addEventListener("submit", event => {
+            if (event.target instanceof HTMLFormElement && event.target.classList.contains("assessment-delete-form") &&
+                !window.confirm(event.target.dataset.confirm)) {
+                event.preventDefault();
             }
         });
 
