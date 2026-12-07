@@ -1,5 +1,6 @@
 ﻿@using CallQuality.Core.Manager.AssessmentsManager.Models
 @model NewAssessmentVM
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
 
 <div class="container mt-5">
 
@@ -165,6 +166,25 @@
         });
 
 
+        const rubixUrls = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(new
+        {
+            DC = CallQuality.Utilities.RubixLink.GetUrl(Configuration, "DC"),
+            IND = CallQuality.Utilities.RubixLink.GetUrl(Configuration, "IND")
+        }));
+
+        function renderRubixLink(site) {
+            const url = site === "DC" || site === "IND" ? rubixUrls[site] : null;
+            if (!url) return "";
+
+            const link = document.createElement("a");
+            link.href = url;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.className = "btn btn-outline-primary btn-sm rubix-link";
+            link.textContent = "Open Rubix";
+            return link.outerHTML;
+        }
+
         function renderRandomInteractions(list) {
             if (!list || list.length === 0) {
                 $("#randomInteractionsSection").html("");
@@ -184,6 +204,7 @@
                             <th>Pharmacy Name</th>
                             <th>Profile Number</th>
                             <th>Agent Name</th>
+                            <th>Rubix</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -202,6 +223,7 @@
                         <td>${x.pharmacyName ?? ""}</td>
                         <td>${x.profile ?? ""}</td>
                         <td>${x.agentName ?? ""}</td>
+                        <td>${renderRubixLink(x.rubixSite)}</td>
                     </tr>
                 `;
             });
@@ -209,7 +231,8 @@
             html += `</tbody></table>`;
             $("#randomInteractionsSection").html(html);
 
-            $(".clickable-row").off("click").on("click", function () {
+            $(".clickable-row").off("click").on("click", function (event) {
+                if (event.target.closest(".rubix-link")) return;
                 let obj = JSON.parse(decodeURIComponent($(this).data("item")));
                 getInteraction(obj);
             });
@@ -234,6 +257,7 @@
                             <th>Pharmacy Name</th>
                             <th>Profile Number</th>
                             <th>Agent Name</th>
+                            <th>Rubix</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -252,6 +276,7 @@
                         <td>${x.pharmacyName ?? ""}</td>
                         <td>${x.profile ?? ""}</td>
                         <td>${x.agentName ?? ""}</td>
+                        <td>${renderRubixLink(x.rubixSite)}</td>
                     </tr>
                 `;
             });
@@ -259,7 +284,8 @@
             html += `</tbody></table>`;
             $("#allInteractionsSection").html(html);
 
-            $(".clickable-row").off("click").on("click", function () {
+            $(".clickable-row").off("click").on("click", function (event) {
+                if (event.target.closest(".rubix-link")) return;
                 let obj = JSON.parse(decodeURIComponent($(this).data("item")));
                 getInteraction(obj);
             });

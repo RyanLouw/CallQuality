@@ -13,6 +13,7 @@ public class ReassessmentDTO
     public ReassessmentDTO(Assessment assessment, string? userEmail)
     {
         AssessmentID = assessment.AssessmentId;
+        RubixSite = RubixPharmacy.Resolve(assessment.PharmacyGroup, assessment.SystemName, assessment.AssessmentType?.TypeName);
         UserEmail = userEmail;
 
         Questions = assessment.AssessmentDetails
@@ -26,6 +27,8 @@ public class ReassessmentDTO
     }
 
     public int AssessmentID { get; set; }
+
+    public string? RubixSite { get; set; }
 
     public string? UserEmail { get; set; }
 

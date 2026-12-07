@@ -21,6 +21,11 @@
 
         <div class="assessor-breakdown-header">
             <h4>Assessment Details</h4>
+
+            @if (assessment?.RubixSite is string rubixSite)
+            {
+                <partial name="_RubixLink" model="rubixSite" />
+            }
         </div>
 
         <div class="assessor-breakdown-content">

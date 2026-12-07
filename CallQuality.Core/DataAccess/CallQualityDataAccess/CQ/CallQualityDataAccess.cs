@@ -552,6 +552,7 @@ public class CallQualityDataAccess : ICallQualityDataAccess
         {
             return await _context.Assessments
                       .AsNoTracking()
+                      .Include(assessment => assessment.AssessmentType)
                       .Include(x => x.AssessmentDetails)
                           .ThenInclude(d => d.Question)
                               .ThenInclude(q => q.QuestionInType)
@@ -698,6 +699,7 @@ public class CallQualityDataAccess : ICallQualityDataAccess
     {
         return await _context.Assessments
             .AsNoTracking()
+            .Include(assessment => assessment.AssessmentType)
             .Include(a => a.AssessmentDetails)
                 .ThenInclude(d => d.Question)
             .Include(a => a.CallDetails)

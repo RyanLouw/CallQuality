@@ -1,4 +1,5 @@
 ﻿using CallQuality.Core.DataAccess.Context.Entities;
+using CallQuality.Core.Manager.AssessmentsManager.Models;
 
 
 namespace CallQuality.Core.Manager.ReportManager.Models
@@ -49,6 +50,7 @@ namespace CallQuality.Core.Manager.ReportManager.Models
         public AssessmentHeaderDTO(Assessment assessment)
         {
             AssessmentID = assessment.AssessmentId;
+            RubixSite = RubixPharmacy.Resolve(assessment.PharmacyGroup, assessment.SystemName, assessment.AssessmentType?.TypeName);
             ContactID = assessment.ContactId;
             FamilyIdentifier = assessment.FamilyIdentifier ?? string.Empty;
             PatientID = assessment.PatientId;
@@ -82,6 +84,8 @@ namespace CallQuality.Core.Manager.ReportManager.Models
                 .Where(x => x.IsNa == false)
                 .Sum(x => x.Score ?? 0);
         }
+
+        public string? RubixSite { get; set; }
 
         public long? AssessmentID { get; set; }
 

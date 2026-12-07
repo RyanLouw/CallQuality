@@ -13,8 +13,9 @@ public class InteractionResultVM
     {
     }
 
-    public InteractionResultVM(InteractionResult result)
+    public InteractionResultVM(InteractionResult result, string? assessmentType = null)
     {
+        AssessmentType = assessmentType;
         ContactID = result.ContactID;
         FamilyIdentifier = result.FamilyIdentifier;
         OrderID = result.OrderID;
@@ -27,6 +28,9 @@ public class InteractionResultVM
         HomeNumber = result.HomeNumber;
         WorkNumber = result.WorkNumber;
     }
+
+    public string? AssessmentType { get; set; }
+    public string? RubixSite => RubixPharmacy.Resolve(PharmacyGroup, null, AssessmentType);
 
     public long? ContactID { get; set; }
     public string? FamilyIdentifier { get; set; }

@@ -11,6 +11,11 @@
     <div class="call-info-card department-card shadow-sm">
 
         <!-- CONTENT GRID -->
+
+        @if (Model.Interaction?.RubixSite is string rubixSite)
+        {
+            <partial name="_RubixLink" model="rubixSite" />
+        }
         <div class="row g-3 pt-2">
 
             @if (Model.IsPsp)

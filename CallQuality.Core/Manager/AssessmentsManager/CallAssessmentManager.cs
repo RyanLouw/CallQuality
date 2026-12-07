@@ -460,7 +460,7 @@ public class CallAssessmentManager : ICallAssessmentManager
     private async Task<List<InteractionResultVM>> HandleDischemPRP(AgentAssignedVM agent)
     {
         var date = DateTime.Now.AddHours(-20);
-        var dt = (await _dischemPRP.GetDischemPRPFullInteractionsAsync(date, agent.Extension)).Select(x => new InteractionResultVM(x)).ToList();
+        var dt = (await _dischemPRP.GetDischemPRPFullInteractionsAsync(date, agent.Extension)).Select(x => new InteractionResultVM(x, agent.Department)).ToList();
         return dt;
 
     }
@@ -468,7 +468,7 @@ public class CallAssessmentManager : ICallAssessmentManager
     private async Task<List<InteractionResultVM>> HandleDischemSRS(AgentAssignedVM agent)
     {
         var date = DateTime.Now.AddHours(-20);
-        var dt = (await _dischemSRS.GetDischemSRSFullInteractionsAsync(date, agent.Extension)).Select(x => new InteractionResultVM(x)).ToList();
+        var dt = (await _dischemSRS.GetDischemSRSFullInteractionsAsync(date, agent.Extension)).Select(x => new InteractionResultVM(x, agent.Department)).ToList();
         return dt;
     }
 
@@ -476,7 +476,7 @@ public class CallAssessmentManager : ICallAssessmentManager
     private async Task<List<InteractionResultVM>> HandlePRP(AgentAssignedVM agent)
     {
         var date = DateTime.Now.AddHours(-20);
-        var dt = (await _dbPRP.GetPRPFullInteractionsAsync(date, agent.Extension)).Select(x => new InteractionResultVM(x)).ToList();
+        var dt = (await _dbPRP.GetPRPFullInteractionsAsync(date, agent.Extension)).Select(x => new InteractionResultVM(x, agent.Department)).ToList();
 
         return dt;
     }

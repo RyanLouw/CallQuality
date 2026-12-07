@@ -1,0 +1,10 @@
+@model string
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+@{
+    var url = CallQuality.Utilities.RubixLink.GetUrl(Configuration, Model);
+}
+
+@if (url is not null)
+{
+    <a class="btn btn-outline-primary btn-sm" href="@url" target="_blank" rel="noopener noreferrer">Open Rubix</a>
+}
