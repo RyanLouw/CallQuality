@@ -185,7 +185,6 @@ namespace CallQuality.Core.Manager.ExportManager
             
             var UserTrainings = ExcelExportHelper.ToDataTable(modle.UserTrainings);
             var ExistingRegisters = ExcelExportHelper.ToDataTable(modle.ExistingRegisters);
-            ExcelExportHelper.ToDataTable(modle.ExistingRegisters);
             var RequiredTrainings = ExcelExportHelper.ToDataTable(modle.RequiredTrainings);
             var allDtos = new List<ExcelExportDTO>
             {

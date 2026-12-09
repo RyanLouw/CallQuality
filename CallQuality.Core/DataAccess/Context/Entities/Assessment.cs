@@ -58,8 +58,15 @@ public class Assessment
 
     public bool? IsManualAssessment { get; set; }
 
-    //public int TotalCount { get; set; }
     public string? OrderPharmacyName { get; set; }
+
+    public DateTime? DeletedAtUtc { get; set; }
+
+    public Guid? DeletedByUserId { get; set; }
+
+    public DateTime? UpdatedAtUtc { get; set; }
+
+    public string? UpdatedBy { get; set; }
 
     public virtual Assessor? AssessedByNavigation { get; set; }
 

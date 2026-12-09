@@ -1,0 +1,358 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ADUsers" xml:space="preserve">
+    <value>USE [master]
+GO
+
+/****** Object:  Database [ADUsers]    Script Date: 2026/07/29 08:29:43 ******/
+CREATE DATABASE [ADUsers]
+ CONTAINMENT = NONE
+ ON  PRIMARY 
+( NAME = N'ADUsers', FILENAME = N'/var/opt/mssql/data/ADUsers.mdf' , SIZE = 147776KB , MAXSIZE = UNLIMITED, FILEGROWTH = 65536KB )
+ LOG ON 
+( NAME = N'ADUsers_log', FILENAME = N'/var/opt/mssql/data/ADUsers.ldf' , SIZE = 57344KB , MAXSIZE = 2048GB , FILEGROWTH = 65536KB )
+ WITH CATALOG_COLLATION = DATABASE_DEFAULT
+GO
+
+IF (1 = FULLTEXTSERVICEPROPERTY('IsFullTextInstalled'))
+begin
+EXEC [ADUsers].[dbo].[sp_fulltext_database] @action = 'enable'
+end
+GO
+
+ALTER DATABASE [ADUsers] SET ANSI_NULL_DEFAULT OFF 
+GO
+
+ALTER DATABASE [ADUsers] SET ANSI_NULLS OFF 
+GO
+
+ALTER DATABASE [ADUsers] SET ANSI_PADDING OFF 
+GO
+
+ALTER DATABASE [ADUsers] SET ANSI_WARNINGS OFF 
+GO
+
+ALTER DATABASE [ADUsers] SET ARITHABORT OFF 
+GO
+
+ALTER DATABASE [ADUsers] SET AUTO_CLOSE OFF 
+GO
+
+ALTER DATABASE [ADUsers] SET AUTO_SHRINK OFF 
+GO
+
+ALTER DATABASE [ADUsers] SET AUTO_UPDATE_STATISTICS ON 
+GO
+
+ALTER DATABASE [ADUsers] SET CURSOR_CLOSE_ON_COMMIT OFF 
+GO
+
+ALTER DATABASE [ADUsers] SET CURSOR_DEFAULT  GLOBAL 
+GO
+
+ALTER DATABASE [ADUsers] SET CONCAT_NULL_YIELDS_NULL OFF 
+GO
+
+ALTER DATABASE [ADUsers] SET NUMERIC_ROUNDABORT OFF 
+GO
+
+ALTER DATABASE [ADUsers] SET QUOTED_IDENTIFIER OFF 
+GO
+
+ALTER DATABASE [ADUsers] SET RECURSIVE_TRIGGERS OFF 
+GO
+
+ALTER DATABASE [ADUsers] SET  DISABLE_BROKER 
+GO
+
+ALTER DATABASE [ADUsers] SET AUTO_UPDATE_STATISTICS_ASYNC OFF 
+GO
+
+ALTER DATABASE [ADUsers] SET DATE_CORRELATION_OPTIMIZATION OFF 
+GO
+
+ALTER DATABASE [ADUsers] SET TRUSTWORTHY OFF 
+GO
+
+ALTER DATABASE [ADUsers] SET ALLOW_SNAPSHOT_ISOLATION OFF 
+GO
+
+ALTER DATABASE [ADUsers] SET PARAMETERIZATION SIMPLE 
+GO
+
+ALTER DATABASE [ADUsers] SET READ_COMMITTED_SNAPSHOT OFF 
+GO
+
+ALTER DATABASE [ADUsers] SET HONOR_BROKER_PRIORITY OFF 
+GO
+
+ALTER DATABASE [ADUsers] SET RECOVERY SIMPLE 
+GO
+
+ALTER DATABASE [ADUsers] SET  MULTI_USER 
+GO
+
+ALTER DATABASE [ADUsers] SET PAGE_VERIFY CHECKSUM  
+GO
+
+ALTER DATABASE [ADUsers] SET DB_CHAINING OFF 
+GO
+
+ALTER DATABASE [ADUsers] SET FILESTREAM( NON_TRANSACTED_ACCESS = OFF ) 
+GO
+
+ALTER DATABASE [ADUsers] SET TARGET_RECOVERY_TIME = 60 SECONDS 
+GO
+
+ALTER DATABASE [ADUsers] SET DELAYED_DURABILITY = DISABLED 
+GO
+
+ALTER DATABASE [ADUsers] SET ACCELERATED_DATABASE_RECOVERY = OFF  
+GO
+
+ALTER DATABASE [ADUsers] SET QUERY_STORE = OFF
+GO
+
+ALTER DATABASE [ADUsers] SET  READ_WRITE 
+GO
+
+
+</value>
+  </data>
+  <data name="CallQuality" xml:space="preserve">
+    <value>USE [master]
+GO
+
+/****** Object:  Database [CallQualitySystem]    Script Date: 2026/07/29 08:12:54 ******/
+CREATE DATABASE [CallQualitySystem]
+ CONTAINMENT = NONE
+ ON  PRIMARY 
+( NAME = N'CallQualitySystem', FILENAME = N'/var/opt/mssql/data/CallQualitySystem.mdf' , SIZE = 207168KB , MAXSIZE = UNLIMITED, FILEGROWTH = 65536KB )
+ LOG ON 
+( NAME = N'CallQualitySystem_log', FILENAME = N'/var/opt/mssql/data/CallQualitySystem.ldf' , SIZE = 57344KB , MAXSIZE = 2048GB , FILEGROWTH = 65536KB )
+ WITH CATALOG_COLLATION = DATABASE_DEFAULT
+GO
+
+IF (1 = FULLTEXTSERVICEPROPERTY('IsFullTextInstalled'))
+begin
+EXEC [CallQualitySystem].[dbo].[sp_fulltext_database] @action = 'enable'
+end
+GO
+
+ALTER DATABASE [CallQualitySystem] SET ANSI_NULL_DEFAULT OFF 
+GO
+
+ALTER DATABASE [CallQualitySystem] SET ANSI_NULLS OFF 
+GO
+
+ALTER DATABASE [CallQualitySystem] SET ANSI_PADDING OFF 
+GO
+
+ALTER DATABASE [CallQualitySystem] SET ANSI_WARNINGS OFF 
+GO
+
+ALTER DATABASE [CallQualitySystem] SET ARITHABORT OFF 
+GO
+
+ALTER DATABASE [CallQualitySystem] SET AUTO_CLOSE OFF 
+GO
+
+ALTER DATABASE [CallQualitySystem] SET AUTO_SHRINK OFF 
+GO
+
+ALTER DATABASE [CallQualitySystem] SET AUTO_UPDATE_STATISTICS ON 
+GO
+
+ALTER DATABASE [CallQualitySystem] SET CURSOR_CLOSE_ON_COMMIT OFF 
+GO
+
+ALTER DATABASE [CallQualitySystem] SET CURSOR_DEFAULT  GLOBAL 
+GO
+
+ALTER DATABASE [CallQualitySystem] SET CONCAT_NULL_YIELDS_NULL OFF 
+GO
+
+ALTER DATABASE [CallQualitySystem] SET NUMERIC_ROUNDABORT OFF 
+GO
+
+ALTER DATABASE [CallQualitySystem] SET QUOTED_IDENTIFIER OFF 
+GO
+
+ALTER DATABASE [CallQualitySystem] SET RECURSIVE_TRIGGERS OFF 
+GO
+
+ALTER DATABASE [CallQualitySystem] SET  DISABLE_BROKER 
+GO
+
+ALTER DATABASE [CallQualitySystem] SET AUTO_UPDATE_STATISTICS_ASYNC OFF 
+GO
+
+ALTER DATABASE [CallQualitySystem] SET DATE_CORRELATION_OPTIMIZATION OFF 
+GO
+
+ALTER DATABASE [CallQualitySystem] SET TRUSTWORTHY OFF 
+GO
+
+ALTER DATABASE [CallQualitySystem] SET ALLOW_SNAPSHOT_ISOLATION OFF 
+GO
+
+ALTER DATABASE [CallQualitySystem] SET PARAMETERIZATION SIMPLE 
+GO
+
+ALTER DATABASE [CallQualitySystem] SET READ_COMMITTED_SNAPSHOT OFF 
+GO
+
+ALTER DATABASE [CallQualitySystem] SET HONOR_BROKER_PRIORITY OFF 
+GO
+
+ALTER DATABASE [CallQualitySystem] SET RECOVERY FULL 
+GO
+
+ALTER DATABASE [CallQualitySystem] SET  MULTI_USER 
+GO
+
+ALTER DATABASE [CallQualitySystem] SET PAGE_VERIFY CHECKSUM  
+GO
+
+ALTER DATABASE [CallQualitySystem] SET DB_CHAINING OFF 
+GO
+
+ALTER DATABASE [CallQualitySystem] SET FILESTREAM( NON_TRANSACTED_ACCESS = OFF ) 
+GO
+
+ALTER DATABASE [CallQualitySystem] SET TARGET_RECOVERY_TIME = 60 SECONDS 
+GO
+
+ALTER DATABASE [CallQualitySystem] SET DELAYED_DURABILITY = DISABLED 
+GO
+
+ALTER DATABASE [CallQualitySystem] SET ACCELERATED_DATABASE_RECOVERY = OFF  
+GO
+
+ALTER DATABASE [CallQualitySystem] SET QUERY_STORE = OFF
+GO
+
+ALTER DATABASE [CallQualitySystem] SET  READ_WRITE 
+GO
+
+
+\</value>
+  </data>
+</root>

@@ -754,7 +754,8 @@ public class CallAssessmentManager : ICallAssessmentManager
             ProfileNumber = model.Interaction?.Profile,
             Extension = model.AgentExtension,
             FamilyIdentifier = model.Interaction?.FamilyIdentifier,
-            PharmacyName = model.Interaction?.PharmacyName,
+            PharmacyName = model.Interaction?.ProfilePharmacy,
+            OrderPharmacyName = model.Interaction?.OrderPharmacy,
             PharmacyGroup = model.Interaction?.PharmacyGroup,
             AssessedOn = DateTime.Now,
             IsManualAssessment = true,
@@ -954,7 +955,7 @@ public class CallAssessmentManager : ICallAssessmentManager
 
     public async Task<ReassessmentDTO?> GetReassessAsync(int assessmentId)
     {
-        var assessment = await _db.GetAssessmentForReassessmentAsync(assessmentId);
+        Assessment? assessment = await _db.GetAssessmentForReassessmentAsync(assessmentId);
 
         if (assessment == null)
             return null;

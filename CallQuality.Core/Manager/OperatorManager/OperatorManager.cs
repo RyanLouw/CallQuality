@@ -6,6 +6,7 @@ using CallQuality.Core.Helpers;
 using CallQuality.Core.Manager.Models.CallQualityDTOs;
 using CallQuality.Core.Manager.OperatorAssignmentManager.Models;
 using CallQuality.DataAccess.CallQualityDataAccess.Models;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
 namespace CallQuality.Core.Manager.OperatorAssignmentManager;
@@ -16,17 +17,21 @@ public class OperatorManager : IOperatorManager
     private readonly ICallQualityDataAccess _CallQualityDataAccess;
     private readonly IADUsersDataAccess _ADUsersDataAccess;
     private readonly IUserSession _userSession;
+    private readonly IConfiguration _configuration;
+
 
     public OperatorManager(
         ILogger<OperatorManager> logger,
         ICallQualityDataAccess callQualityDataAccess,
         IADUsersDataAccess adUsersDataAccess,
-        IUserSession userSession)
+        IUserSession userSession,
+        IConfiguration configuration)
     {
         _logger = logger;
         _CallQualityDataAccess = callQualityDataAccess;
         _ADUsersDataAccess = adUsersDataAccess;
         _userSession = userSession;
+        _configuration = configuration; 
     }
 
     public async Task<AssignmentVM> GetAssignmentAsync(string? managerId)
@@ -163,19 +168,6 @@ public class OperatorManager : IOperatorManager
             end?.ToDateTime(TimeOnly.MinValue), changedBy.ToString());
     }
 
-    public async Task<int?> BulkUpdateSecondaryAssignmentsAsync(
-        int assessorId, int? secondaryAssessorId, int[] assignmentRowKeys, DateOnly? start, DateOnly? end)
-    {
-        if (_userSession.GetCurrentUserId() is not Guid changedBy)
-        {
-            return null;
-        }
-
-        return await _CallQualityDataAccess.BulkUpdateSecondaryAssignmentsAsync(
-            assessorId, secondaryAssessorId, assignmentRowKeys, start?.ToDateTime(TimeOnly.MinValue),
-            end?.ToDateTime(TimeOnly.MinValue), changedBy.ToString());
-    }
-
     public Task UpdateSecondaryAssignmentAsync(int rowKey, int? secondaryAssessorId, DateTime? start, DateTime? end)
     {
         var user = _userSession.GetCurrentUserId().ToString();
@@ -184,12 +176,7 @@ public class OperatorManager : IOperatorManager
 
 
 
-    public Task UpdateAssignmentAsync(
-        int rowKey,
-        int assessorId,
-        int? secondaryAssessorId,
-        DateTime? start,
-        DateTime? end)
+    public Task UpdateAssignmentAsync(int rowKey, int assessorId, int? secondaryAssessorId, DateTime? start, DateTime? end)
     {
         var user = _userSession.GetCurrentUserId();
         return _CallQualityDataAccess.UpdateAssignmentAsync(
@@ -198,6 +185,45 @@ public class OperatorManager : IOperatorManager
             secondaryAssessorId,
             start,
             end, user.ToString());
+    }
+
+
+
+    public string GetRubixUrl(string? pharmacyGroup, string? familyIdentifier)
+    {
+        if (string.IsNullOrWhiteSpace(pharmacyGroup) ||
+            string.IsNullOrWhiteSpace(familyIdentifier))
+        {
+            return string.Empty;
+        }
+
+        var group = pharmacyGroup.Replace(" ", "").Replace("-", "");
+
+
+        var configKey = group.Contains("Dischem", StringComparison.OrdinalIgnoreCase)
+            ? "RubixURLs:DC"
+            : group.Contains("PRP", StringComparison.OrdinalIgnoreCase)    // so the groupes are PRP PSP and CRM but only PRP has a rubix url so we will use that for all 3
+                ? "RubixURLs:IND"
+                : null;
+
+        if (configKey is null)
+        {
+            return string.Empty;
+        }
+
+        var baseUrl = _configuration[configKey];
+
+        if (!Uri.TryCreate(baseUrl, UriKind.Absolute, out var uri) ||
+            uri.Scheme is not ("http" or "https"))
+        {
+            return string.Empty;
+        }
+
+        var url = new UriBuilder(uri)
+        {
+            Query = $"f={familyIdentifier.Trim()}"
+        };
+        return url.Uri.AbsoluteUri;
     }
 
 

@@ -1,5 +1,7 @@
 <Solution>
   <Project Path="CallQuality.Core/CallQuality.Core.csproj" Id="b44f7bfd-d90b-4b5b-870c-909aa2148b25" />
-  <Project Path="CallQuality/CallQuality.csproj" />
   <Project Path="CallQuality.Worker/CallQuality.Worker.csproj" />
+  <Project Path="CallQuality/CallQuality.csproj" />
+  <Project Path="HW.CallMonitor.System.AppHost/HW.CallMonitor.System.AppHost.csproj" Id="581fe438-ce03-446b-9af5-1e4db5a62e31" />
+  <Project Path="HW.Database.Migrations/HW.Database.Migrations.csproj" Id="2b551f14-e752-4151-82ee-87db01972a5f" />
 </Solution>

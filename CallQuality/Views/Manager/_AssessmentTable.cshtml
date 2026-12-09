@@ -82,8 +82,8 @@
                                     <thead class="table-light">
                                         <tr>
                                             <th>Question</th>
-                                            <th>Assessor Answer</th>
-                                            <th>Not Applicable</th>
+                                            @* <th>Assessor Answer</th>
+                                            <th>Not Applicable</th> *@
                                             <th>Reassessor Answer</th>
                                             <th>Score</th>
                                             <th>Reassessor Note</th>
@@ -99,8 +99,8 @@
                                                     <td class="question-cell">
                                                         @d.Question.QuestionValue
                                                     </td>
-                                                    <td>@d.AssessorAnswer</td>
-                                                    <td>@(d.IsNa ? "✅" : "❌")</td>
+                                                    @* <td>@d.AssessorAnswer</td>
+                                                    <td>@(d.IsNa ? "✅" : "❌")</td> *@
                                                     <td>@d.ReassessorAnswer</td>
                                                     <td>@d.Score</td>
                                                     <td>@d.ReassessorNote</td>

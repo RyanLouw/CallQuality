@@ -378,8 +378,10 @@ public class TrainingManager : ITrainingManager
             operatorIds = assignments
                 .Where(assignment => assignment.AssessorId == assessorId ||
                     (assignment.AssessorIdSecondary == assessorId &&
-                     assignment.SecondaryStartDate < today.AddDays(1) &&
-                     assignment.SecondaryEndDate >= today))
+                     assignment.SecondaryStartDate.HasValue &&
+                     assignment.SecondaryEndDate.HasValue &&
+                     assignment.SecondaryStartDate.Value < today.AddDays(1) &&
+                     assignment.SecondaryEndDate.Value >= today))
                 .Select(assignment => Guid.TryParse(assignment.OperatorId, out var id) ? id : Guid.Empty)
                 .Where(id => id != Guid.Empty && (traineeId is null || id == traineeId))
                 .Distinct()

@@ -12,9 +12,10 @@ namespace CallQuality.Core.Manager.ReportManager.Models
 
         public ViewAssessmentPageVM(
             Assessment assessment,
-            IEnumerable<Feedback> feedbackItems)
+            IEnumerable<Feedback> feedbackItems,
+            string? operatorName = null)
         {
-            Assessment = new AssessmentHeaderDTO(assessment);
+            Assessment = new AssessmentHeaderDTO(assessment, operatorName);
 
             Questions = assessment.AssessmentDetails
                 .Select(d => new QuestionAnswerDTO(d, assessment.IsReassessed == true))
@@ -46,9 +47,10 @@ namespace CallQuality.Core.Manager.ReportManager.Models
         {
         }
 
-        public AssessmentHeaderDTO(Assessment assessment)
+        public AssessmentHeaderDTO(Assessment assessment, string? operatorName = null)
         {
             AssessmentID = assessment.AssessmentId;
+            OperatorName = operatorName ?? assessment.OperatorId ?? string.Empty;
             ContactID = assessment.ContactId;
             FamilyIdentifier = assessment.FamilyIdentifier ?? string.Empty;
             PatientID = assessment.PatientId;
@@ -84,6 +86,8 @@ namespace CallQuality.Core.Manager.ReportManager.Models
         }
 
         public long? AssessmentID { get; set; }
+
+        public string OperatorName { get; set; } = string.Empty;
 
         public long? ContactID { get; set; }
 

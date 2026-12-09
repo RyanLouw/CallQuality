@@ -7,7 +7,8 @@ public class InteractionResult
     public long? OrderID { get; set; }
     public string Extension { get; set; }
     public string? PharmacyGroup { get; set; }
-    public string PharmacyName { get; set; }
+    public string ProfilePharmacy { get; set; }
+    public string OrderPharmacy { get; set; }
     public string? Profile { get; set; }
     public string AgentName { get; set; }
 

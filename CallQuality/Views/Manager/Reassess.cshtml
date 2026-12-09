@@ -32,7 +32,33 @@
         </div>
     </div>
 
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header fw-semibold">Interaction Information</div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Contact ID:</strong> @Model.ContactID</p>
+                    <p><strong>Family Identifier:</strong> @Model.FamilyIdentifier</p>
+                    <p><strong>Pharmacy Name:</strong> @Model.PharmacyName</p>
+                    <p><strong>Order Pharmacy Name:</strong> @Model.OrderPharmacyName</p>
+                    <p><strong>Cell Number:</strong> @Model.CellNumber</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Order ID:</strong> @Model.OrderID</p>
+                    <p><strong>Pharmacy:</strong> @Model.Pharmacy</p>
+                    <p><strong>Profile Number:</strong> @Model.ProfileNumber</p>
+                </div>
 
+                <button type="button"
+                        class="btn btn-sm btn-primary"
+                        data-pharmacy-group="@Model.Pharmacy"
+                        data-family-identifier="@Model.FamilyIdentifier"
+                        onclick="GetRubixUrl(this.dataset.pharmacyGroup, this.dataset.familyIdentifier)">
+                    Open Rubix
+                </button>
+            </div>
+        </div>
+    </div>
 
     <div class="card shadow-sm">
         <div class="card-header fw-semibold">Reassessor Questions</div>
@@ -44,7 +70,7 @@
                     <thead>
                         <tr>
                             <th style="width:40%">Question</th>
-                            <th style="width:18%">Original Answer</th>
+                            @* <th style="width:18%">Original Answer</th> *@
                             <th style="width:22%">Your Note</th>
                             <th style="width:20%">Your Answer</th>
                         </tr>
@@ -60,12 +86,12 @@
                                     @q.QuestionValue
                                 </td>
 
-                                <td style="font-size: 0.70rem; color: #555;">
+                                @* <td style="font-size: 0.70rem; color: #555;">
                                     <span class="badge rounded-pill bg-light text-dark border"
                                           style="font-size: 0.70rem; padding: 3px 6px;">
                                         @q.AssessorAnswer
                                     </span>
-                                </td>
+                                </td> *@
 
                                 <td>
                                     <textarea class="form-control reassess-note"
@@ -282,6 +308,47 @@
             finally {
                 AppLoader.hide();
             }
+        }
+
+        function GetRubixUrl(PharmacyGroup, FamilyIdentifier) {
+            // Open synchronously from the click handler to avoid popup blocking.
+            const newTab = window.open("about:blank", "_blank");
+
+            if (!newTab) {
+                alert("Please allow pop-ups to open the Rubix link.");
+                return;
+            }
+
+            AppLoader.show("Opening Rubix...");
+
+            $.ajax({
+                url: "/Assessor/GetRubixUrl",
+                method: "POST",
+                contentType: "application/json",
+                dataType: "json",
+                data: JSON.stringify({ PharmacyGroup, FamilyIdentifier }),
+
+                success: function (result) {
+                    const rubixUrl = result?.url;
+
+                    if (!rubixUrl || !rubixUrl.trim()) {
+                        newTab.close();
+                        alert("No Rubix URL available.");
+                        return;
+                    }
+
+                    newTab.location.href = rubixUrl;
+                },
+
+                error: function () {
+                    newTab.close();
+                    alert("An error occurred while getting the Rubix URL.");
+                },
+
+                complete: function () {
+                    AppLoader.hide();
+                }
+            });
         }
     </script>
 }

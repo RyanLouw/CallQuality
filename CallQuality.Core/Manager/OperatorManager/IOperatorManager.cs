@@ -11,4 +11,5 @@ public interface IOperatorManager
     Task<int?> BulkUpdateSecondaryAssignmentsAsync(int assessorId, int? secondaryAssessorId, int[] assignmentRowKeys, DateOnly? start, DateOnly? end);
     Task UpdateSecondaryAssignmentAsync(int rowKey, int? secondaryAssessorId, DateTime? start, DateTime? end);
     Task UpdateAssignmentAsync(int rowKey, int assessorId, int? secondaryAssessorId, DateTime? start, DateTime? end);
+    string GetRubixUrl(string? pharmacyGroup, string? familyIdentifier);
 }

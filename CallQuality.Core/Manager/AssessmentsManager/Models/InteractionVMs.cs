@@ -20,7 +20,8 @@ public class InteractionResultVM
         OrderID = result.OrderID;
         Extension = result.Extension;
         PharmacyGroup = result.PharmacyGroup;
-        PharmacyName = result.PharmacyName;
+        PharmacyName = result.ProfilePharmacy;
+        OrderPharmacy = result.OrderPharmacy;
         Profile = result.Profile;
         AgentName = result.AgentName;
         CellNumber = result.CellNumber;
@@ -34,6 +35,7 @@ public class InteractionResultVM
     public string Extension { get; set; } = string.Empty;
     public string? PharmacyGroup { get; set; }
     public string PharmacyName { get; set; } = string.Empty;
+    public string OrderPharmacy { get; set; } = string.Empty;
     public string? Profile { get; set; }
     public string AgentName { get; set; } = string.Empty;
 

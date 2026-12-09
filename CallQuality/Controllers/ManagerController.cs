@@ -25,7 +25,8 @@ public class ManagerController : Controller
         IReportManager service,
         IExportService excel,
         IQuestionsManager questions,
-        ICallAssessmentManager assessments)
+        ICallAssessmentManager assessments
+        )
     {
         _config = config;
         _service = service;
@@ -110,9 +111,7 @@ public class ManagerController : Controller
 
     [Authorize(Policy = "Manager")]
     [HttpGet(nameof(GetAssessorTrackingReportAsync))]
-    public async Task<IActionResult> GetAssessorTrackingReportAsync(
-        [FromQuery] DateTime from,
-        [FromQuery] DateTime to)
+    public async Task<IActionResult> GetAssessorTrackingReportAsync( [FromQuery] DateTime from, [FromQuery] DateTime to)
     {
         var result = await _service.GetAssessorTrackingReportAsync(from, to);
         return Json(result);
@@ -260,7 +259,7 @@ public class ManagerController : Controller
     [HttpGet(nameof(Reassess) + "/{id:int}")]
     public async Task<IActionResult> Reassess([FromRoute] int id)
     {
-        var vm = await _assessments.GetReassessAsync(id);
+        ReassessmentDTO? vm = await _assessments.GetReassessAsync(id);
         return vm is null ? NotFound() : View(vm);
     }
 

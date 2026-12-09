@@ -54,6 +54,10 @@
                             <td>@Model.Assessment.ContactPerson</td>
                         </tr>
                         <tr>
+                            <th>Operator</th>
+                            <td>@Model.Assessment.OperatorName</td>
+                        </tr>
+                        <tr>
                             <th>Profile Number</th>
                             <td>@Model.Assessment.ProfileNumber</td>
                         </tr>
@@ -111,6 +115,7 @@
                                 </div>
                             </div>
                         }
+                       
 
                     </div>
 
@@ -132,6 +137,13 @@
                                 data-bs-toggle="modal"
                                 data-bs-target="#RecordingsModal">
                             View Recordings
+                        </button>
+                        <button type="button"
+                                class="btn btn-primary"
+                                data-pharmacy-group="@(Model.Assessment.PharmacyGroup)"
+                                data-family-identifier="@(Model.Assessment.FamilyIdentifier)"
+                                onclick="GetRubixUrl(this.dataset.pharmacyGroup, this.dataset.familyIdentifier)">
+                            Open Rubix
                         </button>
 
                     </div>
@@ -335,6 +347,48 @@
                     alert(xhr.status === 404
                         ? "No recording available."
                         : "An error occurred while downloading the recording.");
+                },
+
+                complete: function () {
+                    AppLoader.hide();
+                }
+            });
+        }
+
+
+        function GetRubixUrl(PharmacyGroup, FamilyIdentifier) {
+            // Open synchronously from the click handler to avoid popup blocking.
+            const newTab = window.open("about:blank", "_blank");
+
+            if (!newTab) {
+                alert("Please allow pop-ups to open the Rubix link.");
+                return;
+            }
+
+            AppLoader.show("Opening Rubix...");
+
+            $.ajax({
+                url: "/Assessor/GetRubixUrl",
+                method: "POST",
+                contentType: "application/json",
+                dataType: "json",
+                data: JSON.stringify({ PharmacyGroup, FamilyIdentifier }),
+
+                success: function (result) {
+                    const rubixUrl = result?.url;
+
+                    if (!rubixUrl || !rubixUrl.trim()) {
+                        newTab.close();
+                        alert("No Rubix URL available.");
+                        return;
+                    }
+
+                    newTab.location.href = rubixUrl;
+                },
+
+                error: function () {
+                    newTab.close();
+                    alert("An error occurred while getting the Rubix URL.");
                 },
 
                 complete: function () {

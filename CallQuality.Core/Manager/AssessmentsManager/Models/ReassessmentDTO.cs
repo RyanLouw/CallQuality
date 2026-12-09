@@ -14,6 +14,14 @@ public class ReassessmentDTO
     {
         AssessmentID = assessment.AssessmentId;
         UserEmail = userEmail;
+        ContactID = assessment.ContactId;
+        FamilyIdentifier = assessment.FamilyIdentifier;
+        PharmacyName = assessment.PharmacyName;
+        OrderPharmacyName = assessment.OrderPharmacyName;
+        CellNumber = assessment.CallDetails.FirstOrDefault()?.NumberAssessedOn;
+        OrderID = assessment.OrderId;
+        Pharmacy = assessment.PharmacyGroup;
+        ProfileNumber = assessment.ProfileNumber;
 
         Questions = assessment.AssessmentDetails
             .OrderBy(d => d.QuestionId)
@@ -28,6 +36,22 @@ public class ReassessmentDTO
     public int AssessmentID { get; set; }
 
     public string? UserEmail { get; set; }
+
+    public long? ContactID { get; set; }
+
+    public string? FamilyIdentifier { get; set; }
+
+    public string? PharmacyName { get; set; }
+
+    public string? OrderPharmacyName { get; set; }
+
+    public string? CellNumber { get; set; }
+
+    public long? OrderID { get; set; }
+
+    public string? Pharmacy { get; set; }
+
+    public string? ProfileNumber { get; set; }
 
     public List<QuestionAnswerDTO> Questions { get; set; } = new();
 

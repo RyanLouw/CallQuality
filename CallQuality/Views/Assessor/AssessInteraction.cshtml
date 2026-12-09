@@ -52,6 +52,9 @@
                 <div class="col-md-6">
                     <strong>Pharmacy Group:</strong> @Model.Interaction.PharmacyGroup
                 </div>
+                <div class="col-md-6">
+                    <strong>Order Pharmacy :</strong> @Model.Interaction.OrderPharmacy
+                </div>
 
                 <div class="col-md-6">
                     <strong>Pharmacy Name:</strong> @Model.Interaction.PharmacyName
@@ -72,6 +75,14 @@
                 <div class="col-md-6">
                     <strong>Work:</strong> @Model.Interaction.WorkNumber
                 </div>
+
+                <button type="button"
+                        class="btn btn-sm btn-primary"
+                        data-pharmacy-group="@Model.Interaction.PharmacyGroup"
+                        data-family-identifier="@Model.Interaction.FamilyIdentifier"
+                        onclick="GetRubixUrl(this.dataset.pharmacyGroup, this.dataset.familyIdentifier)">
+                    Open Rubix
+                </button>
             }
 
         </div>
@@ -503,9 +514,9 @@
                 return;
             }
 
-            fullModel.AdditionalFeedback = $("#manualFeedbackBox").val();
+            fullModel.AdditionalFeedback = $("#manualFeedbackBox").val() || "";
 
-            if (!fullModel.AdditionalFeedback.trim()) {
+            if (fullModel.Percentage !== 100 && !fullModel.AdditionalFeedback.trim()) {
                 alert("Please enter your feedback.");
                 return;
             }
@@ -594,6 +605,50 @@
             let modalElement = document.getElementById('selectCallModal');
             bootstrap.Modal.getInstance(modalElement).hide();
         });
+
+
+
+
+        function GetRubixUrl(PharmacyGroup, FamilyIdentifier) {
+            // Open synchronously from the click handler to avoid popup blocking.
+            const newTab = window.open("about:blank", "_blank");
+
+            if (!newTab) {
+                alert("Please allow pop-ups to open the Rubix link.");
+                return;
+            }
+
+            AppLoader.show("Opening Rubix...");
+
+            $.ajax({
+                url: "/Assessor/GetRubixUrl",
+                method: "POST",
+                contentType: "application/json",
+                dataType: "json",
+                data: JSON.stringify({ PharmacyGroup, FamilyIdentifier }),
+
+                success: function (result) {
+                    const rubixUrl = result?.url;
+
+                    if (!rubixUrl || !rubixUrl.trim()) {
+                        newTab.close();
+                        alert("No Rubix URL available.");
+                        return;
+                    }
+
+                    newTab.location.href = rubixUrl;
+                },
+
+                error: function () {
+                    newTab.close();
+                    alert("An error occurred while getting the Rubix URL.");
+                },
+
+                complete: function () {
+                    AppLoader.hide();
+                }
+            });
+        }
 
     </script>
     }

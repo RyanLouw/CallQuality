@@ -146,10 +146,19 @@ namespace CallQuality.Core.Manager.ReportManager
                 return null;
 
             var feedbackItems = await _db.GetFeedbackForAssessmentAsync(assessmentId);
+            var operatorId = assessment.OperatorId?.Trim();
+            var operatorName = string.IsNullOrWhiteSpace(operatorId)
+                ? null
+                : (await _db.GetAllUsersAsync())
+                    .FirstOrDefault(user =>
+                        string.Equals(user.ID_Guid?.ToString(), operatorId, StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(user.ID?.Trim(), operatorId, StringComparison.OrdinalIgnoreCase))
+                    ?.DisplayName;
 
             return new ViewAssessmentPageVM(
                 assessment,
-                feedbackItems);
+                feedbackItems,
+                operatorName);
         }
 
 
@@ -269,16 +278,21 @@ namespace CallQuality.Core.Manager.ReportManager
                 .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
             var departments = users
-                .Where(user => !string.IsNullOrWhiteSpace(user.ID) && operatorIds.Contains(user.ID.Trim()))
-                .DistinctBy(user => user.ID!.Trim(), StringComparer.OrdinalIgnoreCase)
-                .GroupBy(user => string.IsNullOrWhiteSpace(user.Department) ? "Unknown" : user.Department.Trim(),
+                .Select(user => new
+                {
+                    User = user,
+                    Id = user.ID_Guid?.ToString() ?? user.ID?.Trim()
+                })
+                .Where(item => !string.IsNullOrWhiteSpace(item.Id) && operatorIds.Contains(item.Id))
+                .DistinctBy(item => item.Id!, StringComparer.OrdinalIgnoreCase)
+                .GroupBy(item => string.IsNullOrWhiteSpace(item.User.Department) ? "Unknown" : item.User.Department.Trim(),
                     StringComparer.OrdinalIgnoreCase)
                 .OrderBy(group => group.Key, StringComparer.OrdinalIgnoreCase)
                 .Select(group => new DepartmentViewModel(group.Key, group
-                    .Select(user => new AgentViewModel
+                    .Select(item => new AgentViewModel
                     {
-                        DisplayName = user.DisplayName ?? user.ID!,
-                        AssessmentsDone = counts.GetValueOrDefault(user.ID!.Trim())
+                        DisplayName = item.User.DisplayName ?? item.Id!,
+                        AssessmentsDone = counts.GetValueOrDefault(item.Id!)
                     })
                     .OrderBy(agent => agent.DisplayName, StringComparer.OrdinalIgnoreCase)));
 

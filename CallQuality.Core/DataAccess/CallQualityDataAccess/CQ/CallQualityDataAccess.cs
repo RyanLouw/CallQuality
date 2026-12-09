@@ -36,8 +36,8 @@ public class CallQualityDataAccess : ICallQualityDataAccess
 
     public async Task<List<string?>> GetAssessorsAsync(DateTime startDate, DateTime endDate)
     {
-        return await _context.Assessments.IgnoreQueryFilters()
-            .Where(a => a.AssessedOn >= startDate && a.AssessedOn <= endDate && a.AssessedBy != null)
+        return await _context.Assessments
+            .Where(a => a.AssessedOn >= startDate && a.AssessedOn <= endDate && a.AssessedBy != null && a.DeletedAtUtc == null)
             .Select(a => a.AssessedBy)
             .Distinct()
             .OrderBy(a => a)
@@ -47,7 +47,7 @@ public class CallQualityDataAccess : ICallQualityDataAccess
     public async Task<List<string?>> GetReassessorsAsync(DateTime startDate, DateTime endDate)
     {
         return await _context.Assessments
-            .Where(a => a.AssessedOn >= startDate && a.AssessedOn <= endDate && a.ReassessedBy != null)
+            .Where(a => a.AssessedOn >= startDate && a.AssessedOn <= endDate && a.ReassessedBy != null && a.DeletedAtUtc == null)
             .Select(a => a.ReassessedBy)
             .Distinct()
             .OrderBy(a => a)
@@ -532,12 +532,11 @@ public class CallQualityDataAccess : ICallQualityDataAccess
         return result.Single() == 1;
     }
 
-    public Task<List<AssessmentAdminListRow>> GetAssessmentAdminListAsync(
-        DateTime from, DateTime to, bool reassessedOnly, CancellationToken cancellationToken)
+    public Task<List<AssessmentAdminListRow>> GetAssessmentAdminListAsync(DateTime from, DateTime to, bool reassessedOnly, CancellationToken cancellationToken)
     {
         return _context.Assessments.AsNoTracking()
             .Where(assessment => assessment.AssessedOn >= from && assessment.AssessedOn <= to &&
-                (!reassessedOnly || assessment.IsReassessed == true))
+                (!reassessedOnly || assessment.IsReassessed == true) && assessment.DeletedAtUtc == null)
             .OrderByDescending(assessment => assessment.AssessedOn)
             .ThenByDescending(assessment => assessment.AssessmentId)
             .Select(assessment => new AssessmentAdminListRow(
@@ -556,6 +555,7 @@ public class CallQualityDataAccess : ICallQualityDataAccess
                           .ThenInclude(d => d.Question)
                               .ThenInclude(q => q.QuestionInType)
                       .Include(x => x.CallDetails)
+                      .Where(x => x.DeletedAtUtc == null)
                       .FirstOrDefaultAsync(x => x.AssessmentId == assessmentId);
         }
         catch (Exception ex)
@@ -1239,7 +1239,7 @@ public class CallQualityDataAccess : ICallQualityDataAccess
             .Where(assessment => assessment.AssessedOn >= from && assessment.AssessedOn < to &&
                 assessment.OperatorId != null && assessment.OperatorId != "" &&
                 !_context.AssessmentTrainingLinks.Any(link =>
-                    link.AssessmentId == assessment.AssessmentId && link.TrainingId != null));
+                    link.AssessmentId == assessment.AssessmentId));
 
         if (operatorIds is not null)
         {
@@ -1309,109 +1309,5 @@ public class CallQualityDataAccess : ICallQualityDataAccess
     }
 
 
-    public async Task<int?> BulkUpdateSecondaryAssignmentsAsync(
-    int assessorId,
-    int? secondaryAssessorId,
-    int[] assignmentRowKeys,
-    DateTime? start,
-    DateTime? end,
-    string changedBy)
-    {
-        await using var transaction =
-            await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
 
-        var activeCount = await _context.Assessors.CountAsync(assessor =>
-            (assessor.AssessorId == assessorId ||
-             assessor.AssessorId == secondaryAssessorId) &&
-            assessor.DeletedAtUtc == null);
-
-        if (activeCount != (secondaryAssessorId.HasValue ? 2 : 1))
-        {
-            return null;
-        }
-
-        var rows = await _context.OperatorAssignment
-            .Where(row => row.AssessorId == assessorId &&
-                          assignmentRowKeys.Contains(row.RowKey))
-            .ToListAsync();
-
-        if (rows.Count != assignmentRowKeys.Length || rows.Count == 0)
-        {
-            return null;
-        }
-
-        var changed = 0;
-        foreach (var row in rows)
-        {
-            if (ApplySecondaryAssignment(row, secondaryAssessorId, start, end, changedBy))
-            {
-                await _context.SaveChangesAsync();
-                await transaction.CommitAsync();
-            }
-        }
-
-        await _context.SaveChangesAsync();
-        await transaction.CommitAsync();
-
-        return changed;
-    }
-
-    private bool ApplySecondaryAssignment(
-    OperatorAssignment row,
-    int? secondaryAssessorId,
-    DateTime? start,
-    DateTime? end,
-    string changedBy)
-    {
-        var oldSecondaryAssessorId = row.AssessorIdSecondary;
-        var oldStart = row.SecondaryStartDate;
-        var oldEnd = row.SecondaryEndDate;
-
-        if (oldSecondaryAssessorId == secondaryAssessorId &&
-            oldStart == start &&
-            oldEnd == end)
-        {
-            return false;
-        }
-
-        var log = new OperatorAssignmentChangeLog
-        {
-            OperatorAssignmentRowKey = row.RowKey,
-            OperatorId = row.OperatorId,
-            ActionType = "UPDATE",
-
-            OldAssessorId = row.AssessorId,
-            NewAssessorId = row.AssessorId,
-
-            OldAssessorIdSecondary = oldSecondaryAssessorId,
-            NewAssessorIdSecondary = secondaryAssessorId,
-
-            OldSecondaryStartDate = oldStart,
-            NewSecondaryStartDate = start,
-
-            OldSecondaryEndDate = oldEnd,
-            NewSecondaryEndDate = end,
-
-            ChangedBy = changedBy,
-            ChangedOn = DateTime.UtcNow,
-
-            ChangeSummary = BuildChangeSummary(
-                row.AssessorId,
-                row.AssessorId,
-                oldSecondaryAssessorId,
-                secondaryAssessorId,
-                oldStart,
-                start,
-                oldEnd,
-                end)
-        };
-
-        row.AssessorIdSecondary = secondaryAssessorId;
-        row.SecondaryStartDate = start;
-        row.SecondaryEndDate = end;
-
-        _context.OperatorAssignmentChangeLog.Add(log);
-
-        return true;
-    }
 }

@@ -41,6 +41,7 @@ public sealed class AssessInteractionDTO
     public CallInteractionVM? SelectedCall { get; set; }
 }
 
+
 public class SubGroup
 {
     public int SubGroupTypeId { get; set; }

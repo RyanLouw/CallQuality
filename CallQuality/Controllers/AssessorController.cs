@@ -1,6 +1,7 @@
 ﻿using CallQuality.Core.Manager.AssessmentsManager;
 using CallQuality.Core.Manager.AssessmentsManager.Models;
 using CallQuality.Core.Manager.Models.CallQualityDTOs;
+using CallQuality.Core.Manager.OperatorAssignmentManager;
 using CallQuality.Core.Manager.ReportManager;
 using CallQuality.Core.Manager.ReportManager.Models;
 using CallQuality.Models;
@@ -18,14 +19,16 @@ public class AssessorController : Controller
 {
     private readonly ICallAssessmentManager _assessments;
     private readonly IReportManager _service;
-
+    private readonly IOperatorManager _operatorManager;
 
     public AssessorController(
         ICallAssessmentManager assessments,
-        IReportManager service)
+        IReportManager service,
+        IOperatorManager operatorManager)
     {
         _assessments = assessments;
         _service = service;
+        _operatorManager = operatorManager;
     }
 
     [Authorize(Policy = "Assessor")]
@@ -38,13 +41,9 @@ public class AssessorController : Controller
 
     [Authorize(Policy = "AssessorOrManager")]
     [HttpGet("OperatorAssessment")]
-    public async Task<IActionResult> OperatorAssessment(
-        [FromQuery] string? ext,
-        [FromQuery] string? department,
-        [FromQuery] DateOnly? start,
-        [FromQuery] DateOnly? end)
+    public async Task<IActionResult> OperatorAssessment([FromQuery] string? ext, [FromQuery] string? department, [FromQuery] DateOnly? start, [FromQuery] DateOnly? end)
     {
-        var assessments = await _assessments.GetOperatorAssessmentsAsync(ext, department, start, end);
+        OperatorAssessmentsVM? assessments = await _assessments.GetOperatorAssessmentsAsync(ext, department, start, end);
         return View(assessments);
     }
 
@@ -52,7 +51,7 @@ public class AssessorController : Controller
     [HttpGet("ViewOperatorAssessment/{assessmentId:int}")]
     public async Task<IActionResult> ViewOperatorAssessment([FromRoute] int assessmentId)
     {
-        var model = await _service.GetOperatorAssessmentAsync(assessmentId);
+        ViewAssessmentPageVM? model = await _service.GetOperatorAssessmentAsync(assessmentId);
         return model is null ? NotFound() : View(model);
     }
 
@@ -60,7 +59,7 @@ public class AssessorController : Controller
     [HttpGet("NewAssessment")]
     public async Task<IActionResult> NewAssessment()
     {
-        var model = await _assessments.NewAssessment(null, null);
+        NewAssessmentVM? model = await _assessments.NewAssessment(null, null);
         return View(model);
     }
 
@@ -254,7 +253,7 @@ public class AssessorController : Controller
 
             if (answer is not "N/A" && answer is not "na")
             {
-              maxScore += q.Score;
+                maxScore += q.Score;
             }
 
             if (answer == "yes")
@@ -287,7 +286,7 @@ public class AssessorController : Controller
 
     [Authorize(Policy = "AssessorOrManager")]
     [HttpPost("GetRecordingUrl")]
-    public async Task<IActionResult> GetRecordingUrl([FromBody] RecordingRequest req,CancellationToken cancellationToken)
+    public async Task<IActionResult> GetRecordingUrl([FromBody] RecordingRequest req, CancellationToken cancellationToken)
     {
         if (req is null || string.IsNullOrWhiteSpace(req.RecordingId))
         {
@@ -300,7 +299,7 @@ public class AssessorController : Controller
 
         Log.Debug("start getting GetRecordingUrl {RecordingId}", req.RecordingId);
 
-        var fileBytes = await _assessments.GetRecordingFileAsync(req.RecordingId,cancellationToken);
+        var fileBytes = await _assessments.GetRecordingFileAsync(req.RecordingId, cancellationToken);
 
         if (fileBytes is null || fileBytes.Length == 0)
         {
@@ -350,5 +349,17 @@ public class AssessorController : Controller
 
         var rows = await _service.GetOperator_NumberOfAssessment_Reports(month);
         return View(rows);
+    }
+
+
+
+    [HttpPost("GetRubixUrl")]
+    public IActionResult GetRubixUrl([FromBody] GetRubixUrlRequest request)
+    {
+        var url = _operatorManager.GetRubixUrl(
+            request.PharmacyGroup,
+            request.FamilyIdentifier);
+
+        return Ok(new { url });
     }
 }

@@ -1,0 +1,64 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<Sdk Name="Aspire.AppHost.Sdk" Version="9.5.0" />
+
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<TargetFramework>net10.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<IsAspireHost>true</IsAspireHost>
+		<UserSecretsId>31f04383-963d-4f63-a962-a4684e68ea4f</UserSecretsId>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Aspire.Hosting.AppHost" Version="13.2.2" />
+		<PackageReference Include="Aspire.Hosting.SqlServer" Version="13.2.2" />
+		<PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.14.0" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\CallLookup\CallLookup\CallLookup.csproj" />
+		<ProjectReference Include="..\CallQuality.Worker\CallQuality.Worker.csproj" />
+		<ProjectReference Include="..\CallQuality\CallQuality.csproj" />
+		<ProjectReference Include="..\HW.CallMonitor.Api\HW.CallMonitor.Api.csproj" />
+		<ProjectReference Include="..\HW.CallMonitor.DailyOrderPerformanceUI\HW.CallMonitor.DailyOrderPerformanceUI.csproj" />
+		<ProjectReference Include="..\HW.Database.Migrations\HW.Database.Migrations.csproj" />
+		<ProjectReference Include="..\PSPDateUpdate\PSPDataUpdate.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Compile Update="SQLScripts.Designer.cs">
+	    <DesignTime>True</DesignTime>
+	    <AutoGen>True</AutoGen>
+	    <DependentUpon>SQLScripts.resx</DependentUpon>
+	  </Compile>
+	</ItemGroup>
+
+	<ItemGroup>
+	  <EmbeddedResource Update="SQLScripts.resx">
+	    <Generator>ResXFileCodeGenerator</Generator>
+	    <LastGenOutput>SQLScripts.Designer.cs</LastGenOutput>
+	  </EmbeddedResource>
+	</ItemGroup>
+
+</Project>
+  <ItemGroup>
+    <ProjectReference Include="..\CallQuality.Core\CallQuality.Core.csproj" />
+    <ProjectReference Include="..\CallQuality.Worker\CallQuality.Worker.csproj" />
+    <ProjectReference Include="..\CallQuality\CallQuality.csproj" />
+    <ProjectReference Include="..\HW.Database.Migrations\HW.Database.Migrations.csproj" />
+  </ItemGroup>
+
+		<Compile Update="SQLScripts.Designer.cs">
+			<DesignTime>True</DesignTime>
+			<AutoGen>True</AutoGen>
+			<DependentUpon>SQLScripts.resx</DependentUpon>
+		</Compile>
+	</ItemGroup>
+
+	<ItemGroup>
+		<EmbeddedResource Update="SQLScripts.resx">
+			<Generator>ResXFileCodeGenerator</Generator>
+			<LastGenOutput>SQLScripts.Designer.cs</LastGenOutput>
+		
