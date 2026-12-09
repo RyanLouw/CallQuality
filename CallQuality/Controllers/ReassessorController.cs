@@ -1,5 +1,6 @@
 ﻿using CallQuality.Core.Manager.ExportManager.Models;
 using CallQuality.Core.Manager.ReportManager;
+using CallQuality.Models;
 using CallQuality.Utilities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -10,6 +11,12 @@ namespace CallQuality.Controllers;
 [Route("Reassessor")]
 public class ReassessorController(IReportManager reports) : Controller
 {
+    [HttpGet(nameof(MyStats))]
+    public IActionResult MyStats()
+    {
+        return View("~/Views/MyStats/Index.cshtml", new MyStatsViewModel(null, null));
+    }
+
     [HttpGet("")]
     [HttpGet(nameof(Index))]
     public async Task<IActionResult> Index()

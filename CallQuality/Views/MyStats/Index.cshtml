@@ -1,0 +1,46 @@
+@using System.Globalization
+@model CallQuality.Models.MyStatsViewModel
+
+@{
+    ViewData["Title"] = "My Stats";
+    var periods = new[] { (Label: "Today", Totals: Model.Today), (Label: "This Month", Totals: Model.ThisMonth) };
+}
+
+<h1 class="display-5 fw-bold text-center my-4">My Stats</h1>
+
+<div class="row row-cols-1 row-cols-md-2 g-4">
+    @foreach (var period in periods)
+    {
+        var totals = period.Totals;
+        var percentage = totals?.Percentage?.ToString("0.##");
+        var ringFill = totals?.RingFill.ToString(CultureInfo.InvariantCulture);
+
+        <div class="col">
+            <section class="card shadow-sm h-100 p-4 text-center">
+                <h2 class="h5 mb-3">@period.Label</h2>
+                <div class="position-relative mx-auto">
+                    <svg width="176" height="176" viewBox="0 0 176 176" aria-hidden="true" focusable="false">
+                        <circle cx="88" cy="88" r="79" fill="none" stroke="#e9ecef" stroke-width="12" />
+                        @if (totals?.RingFill > 0)
+                        {
+                            <circle cx="88" cy="88" r="79" fill="none" stroke="#0b5b75" stroke-width="12"
+                                    pathLength="100" stroke-dasharray="@ringFill 100" transform="rotate(-90 88 88)" />
+                        }
+                    </svg>
+                    <span class="position-absolute top-50 start-50 translate-middle fs-3 fw-bold">
+                        @(percentage is null ? "–" : percentage + "%")
+                    </span>
+                </div>
+                @if (totals is null)
+                {
+                    <p class="text-muted mt-3 mb-0">KPI data unavailable</p>
+                }
+                else
+                {
+                    <p class="fw-bold mt-3 mb-0">@totals.TotalCompleted.ToString("0.##") / @totals.TotalTarget.ToString("0.##")</p>
+                    <p class="text-muted mb-0">@(percentage is null ? "No target set" : "Completed / Target")</p>
+                }
+            </section>
+        </div>
+    }
+</div>

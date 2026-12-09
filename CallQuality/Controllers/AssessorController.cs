@@ -32,6 +32,13 @@ public class AssessorController : Controller
     }
 
     [Authorize(Policy = "Assessor")]
+    [HttpGet(nameof(MyStats))]
+    public IActionResult MyStats()
+    {
+        return View("~/Views/MyStats/Index.cshtml", new MyStatsViewModel(null, null));
+    }
+
+    [Authorize(Policy = "Assessor")]
     [HttpGet("")]
     [HttpGet("Index")]
     public IActionResult Index()
