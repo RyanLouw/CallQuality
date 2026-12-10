@@ -10,7 +10,7 @@ namespace CallQuality.Core.DataAccess.CallQualityDataAccess.CQ;
 
 public interface ICallQualityDataAccess
 {
-    Task<HourlyKpiCounts> GetHourlyKpiCountsAsync(
+    Task<List<HourlyKpiCounts>> GetHourlyKpiCountsAsync(
         string username, Guid userId, DateTimeOffset start, DateTimeOffset now,
         bool includeReassessments,
         CancellationToken cancellationToken);

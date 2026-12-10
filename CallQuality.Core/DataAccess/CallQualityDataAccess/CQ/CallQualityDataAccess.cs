@@ -24,7 +24,7 @@ public class CallQualityDataAccess : ICallQualityDataAccess
         _context = context;
     }
 
-    public async Task<HourlyKpiCounts> GetHourlyKpiCountsAsync(
+    public Task<List<HourlyKpiCounts>> GetHourlyKpiCountsAsync(
         string username, Guid userId, DateTimeOffset start, DateTimeOffset now,
         bool includeReassessments,
         CancellationToken cancellationToken)
@@ -35,7 +35,7 @@ public class CallQualityDataAccess : ICallQualityDataAccess
         var utcStart = start.UtcDateTime;
         var utcEnd = now.UtcDateTime;
 
-        var rows = await _context.Database.SqlQuery<HourlyKpiCounts>($"""
+        return _context.Database.SqlQuery<HourlyKpiCounts>($"""
             EXEC dbo.GetHourlyKpiCounts
                 @Username = {username},
                 @UserId = {userId},
@@ -45,8 +45,6 @@ public class CallQualityDataAccess : ICallQualityDataAccess
                 @UtcEnd = {utcEnd},
                 @IncludeReassessments = {includeReassessments}
             """).ToListAsync(cancellationToken);
-
-        return rows.Single();
     }
 
     public async Task<List<ManagerHomeOverviewRow>> GetManagerHomeOverviewAsync()

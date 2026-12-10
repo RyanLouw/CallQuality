@@ -22,10 +22,10 @@ public sealed class HeaderKpiViewComponent(
         try
         {
             var now = DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(2));
-            var hourStart = new DateTimeOffset(now.Year, now.Month, now.Day, now.Hour, 0, 0, now.Offset);
+            var dayStart = new DateTimeOffset(now.Date, now.Offset);
             var counts = await dataAccess.GetHourlyKpiCountsAsync(
-                username, userId, hourStart, now, includeReassessments, HttpContext.RequestAborted);
-            return View(new HeaderKpiViewModel(hourStart, counts, includeReassessments));
+                username, userId, dayStart, now, includeReassessments, HttpContext.RequestAborted);
+            return View(new HeaderKpiViewModel(counts, includeReassessments));
         }
         catch (SqlException ex)
         {

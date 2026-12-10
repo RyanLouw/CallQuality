@@ -1886,25 +1886,31 @@ html, body {
     flex-shrink: 0;
 }
 
+.header-with-kpi [data-header-kpi-url] {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
 .header-kpi {
-    color: #0b5b75;
+    border-collapse: collapse;
+    color: #212529;
     font-size: 0.875rem;
 }
 
 .header-kpi th,
 .header-kpi td {
-    padding: 0 0.75rem;
-    text-align: left;
-    vertical-align: top;
+    padding: 0.2rem 0.4rem;
+    border: 1px solid currentColor;
+    text-align: center;
     white-space: nowrap;
 }
 
-.header-kpi th + th,
-.header-kpi td + td {
-    border-left: 1px solid #cddde3;
+.header-kpi th[scope="row"] {
+    text-align: left;
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1200px) {
     .header-with-kpi .header-top {
         width: 100%;
         border-radius: 0;

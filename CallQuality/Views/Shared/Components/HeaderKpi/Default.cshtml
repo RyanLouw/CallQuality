@@ -1,23 +1,29 @@
 @model CallQuality.Models.HeaderKpiViewModel
 
 <table class="header-kpi">
+    <caption class="visually-hidden">Today's completed work by hour (SAST)</caption>
     <thead>
         <tr>
-            <th scope="col">Hour (SAST)</th>
-            <th scope="col">Completed</th>
+            <td></td>
+            <th scope="col">Total</th>
+            @foreach (var hour in Model.Hours)
+            {
+                <th scope="col">@hour.HourOfDay</th>
+            }
         </tr>
     </thead>
     <tbody>
         <tr>
-            <td>@Model.HourStart.ToString("HH:mm")–@Model.HourStart.AddHours(1).ToString("HH:mm")</td>
-            <td>
-                <div><strong>@Model.Counts.Assessments</strong> Assessments</div>
-                @if (Model.IncludeReassessments)
-                {
-                    <div><strong>@Model.Counts.Reassessments</strong> Reassessments</div>
-                }
-                <div><strong>@Model.Counts.Trainings</strong> Training</div>
+            <th scope="row">Number</th>
+            <td title="@Model.Describe(Model.Assessments, Model.Reassessments, Model.Trainings)">
+                @(Model.Assessments + Model.Reassessments + Model.Trainings)
             </td>
+            @foreach (var hour in Model.Hours)
+            {
+                <td title="@Model.Describe(hour.Assessments, hour.Reassessments, hour.Trainings)">
+                    @(hour.Assessments + hour.Reassessments + hour.Trainings)
+                </td>
+            }
         </tr>
     </tbody>
 </table>
