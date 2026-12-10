@@ -39,3 +39,35 @@ document.addEventListener("DOMContentLoaded", function () {
 window.addEventListener("pageshow", function () {
     AppLoader.hide();
 });
+(function () {
+    const tracker = document.querySelector('[data-header-kpi-url]');
+    if (!tracker) return;
+
+    let refreshing = false;
+
+    async function refreshTracker() {
+        if (document.hidden || refreshing) return;
+
+        refreshing = true;
+        try {
+            const response = await fetch(tracker.dataset.headerKpiUrl, { cache: 'no-store' });
+            if (response.redirected || response.status === 401 || response.status === 403) {
+                tracker.replaceChildren();
+                window.clearInterval(refreshInterval);
+                document.removeEventListener('visibilitychange', refreshTracker);
+                return;
+            }
+
+            if (response.ok) {
+                tracker.innerHTML = await response.text();
+            }
+        } catch {
+            // Keep the current counts and retry at the next refresh.
+        } finally {
+            refreshing = false;
+        }
+    }
+
+    const refreshInterval = window.setInterval(refreshTracker, 15000);
+    document.addEventListener('visibilitychange', refreshTracker);
+})();

@@ -24,6 +24,29 @@ public class CallQualityDataAccess : ICallQualityDataAccess
         _context = context;
     }
 
+    public Task<List<HourlyKpiCounts>> GetHourlyKpiCountsAsync(
+        string username, Guid userId, DateTimeOffset start, DateTimeOffset now,
+        bool includeReassessments,
+        CancellationToken cancellationToken)
+    {
+        // Assessments use server-local timestamps. Training links store UTC.
+        var localStart = start.LocalDateTime;
+        var localEnd = now.LocalDateTime;
+        var utcStart = start.UtcDateTime;
+        var utcEnd = now.UtcDateTime;
+
+        return _context.Database.SqlQuery<HourlyKpiCounts>($"""
+            EXEC dbo.GetHourlyKpiCounts
+                @Username = {username},
+                @UserId = {userId},
+                @LocalStart = {localStart},
+                @LocalEnd = {localEnd},
+                @UtcStart = {utcStart},
+                @UtcEnd = {utcEnd},
+                @IncludeReassessments = {includeReassessments}
+            """).ToListAsync(cancellationToken);
+    }
+
     public async Task<List<ManagerHomeOverviewRow>> GetManagerHomeOverviewAsync()
     {
         const string sql = "EXEC GetManagerHomeOverview";
