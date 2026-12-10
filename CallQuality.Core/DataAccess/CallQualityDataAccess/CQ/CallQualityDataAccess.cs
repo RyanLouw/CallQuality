@@ -24,7 +24,7 @@ public class CallQualityDataAccess : ICallQualityDataAccess
         _context = context;
     }
 
-    public Task<HourlyKpiCounts> GetHourlyKpiCountsAsync(
+    public async Task<HourlyKpiCounts> GetHourlyKpiCountsAsync(
         string username, Guid userId, DateTimeOffset start, DateTimeOffset now,
         bool includeReassessments,
         CancellationToken cancellationToken)
@@ -35,26 +35,18 @@ public class CallQualityDataAccess : ICallQualityDataAccess
         var utcStart = start.UtcDateTime;
         var utcEnd = now.UtcDateTime;
 
-        return _context.Database.SqlQuery<HourlyKpiCounts>($"""
-            SELECT
-                (SELECT COUNT(*)
-                 FROM dbo.Assessments
-                 WHERE AssessedBy = {username}
-                   AND AssessedOn >= {localStart} AND AssessedOn < {localEnd}
-                   AND DeletedAtUtc IS NULL) AS Assessments,
-                CASE WHEN {includeReassessments} = 1 THEN
-                    (SELECT COUNT(*)
-                     FROM dbo.Assessments
-                     WHERE ReassessedBy = {username}
-                       AND ReassessedOn >= {localStart} AND ReassessedOn < {localEnd}
-                       AND IsReassessed = 1 AND DeletedAtUtc IS NULL)
-                ELSE 0 END AS Reassessments,
-                (SELECT COUNT(DISTINCT TrainingId)
-                 FROM dbo.AssessmentTrainingLink
-                 WHERE TrainedByUserId = {userId}
-                   AND TrainedAtUtc >= {utcStart} AND TrainedAtUtc < {utcEnd}
-                   AND TrainingId IS NOT NULL) AS Trainings
-            """).SingleAsync(cancellationToken);
+        var rows = await _context.Database.SqlQuery<HourlyKpiCounts>($"""
+            EXEC dbo.GetHourlyKpiCounts
+                @Username = {username},
+                @UserId = {userId},
+                @LocalStart = {localStart},
+                @LocalEnd = {localEnd},
+                @UtcStart = {utcStart},
+                @UtcEnd = {utcEnd},
+                @IncludeReassessments = {includeReassessments}
+            """).ToListAsync(cancellationToken);
+
+        return rows.Single();
     }
 
     public async Task<List<ManagerHomeOverviewRow>> GetManagerHomeOverviewAsync()
