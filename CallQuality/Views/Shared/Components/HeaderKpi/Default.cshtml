@@ -1,0 +1,23 @@
+@model CallQuality.Models.HeaderKpiViewModel
+
+<table class="header-kpi">
+    <thead>
+        <tr>
+            <th scope="col">Hour (SAST)</th>
+            <th scope="col">Completed</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>@Model.HourStart.ToString("HH:mm")–@Model.HourStart.AddHours(1).ToString("HH:mm")</td>
+            <td>
+                <div><strong>@Model.Counts.Assessments</strong> Assessments</div>
+                @if (Model.IncludeReassessments)
+                {
+                    <div><strong>@Model.Counts.Reassessments</strong> Reassessments</div>
+                }
+                <div><strong>@Model.Counts.Trainings</strong> Training</div>
+            </td>
+        </tr>
+    </tbody>
+</table>

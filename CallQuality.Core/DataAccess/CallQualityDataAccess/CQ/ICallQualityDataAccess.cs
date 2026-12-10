@@ -10,6 +10,10 @@ namespace CallQuality.Core.DataAccess.CallQualityDataAccess.CQ;
 
 public interface ICallQualityDataAccess
 {
+    Task<HourlyKpiCounts> GetHourlyKpiCountsAsync(
+        string username, Guid userId, DateTimeOffset start, DateTimeOffset now,
+        bool includeReassessments,
+        CancellationToken cancellationToken);
     Task<List<AssessorBreakdownPercentageResult>> AssessorBreakdown_PercentageAsync(DateTime fromDate, DateTime toDate, string assessor);
     Task<List<AssessorReportRow>> AssessorReportMonthAssessmentAsync(DateTime startDate, string assessor);
     Task<int> CompleteAssessmentTrainingAsync(Guid submissionId, long trainingId);
